@@ -4,8 +4,28 @@
 
 @layer base {
   * {
-    cursor: none;
+    cursor: auto;
   }
+
+  a[href],
+  button,
+  [role='button'],
+  input,
+  select,
+  textarea,
+  summary,
+  label {
+    cursor: pointer;
+  }
+
+  button:disabled,
+  input:disabled,
+  select:disabled,
+  textarea:disabled,
+  [disabled] {
+    cursor: not-allowed;
+  }
+
   body {
     @apply bg-[#070b14] text-white;
     background-image:

@@ -50,7 +50,7 @@ export default function BlogsPage() {
           </p>
           <div className="mt-8">
             <Link
-              href="/insights/blogs"
+              href="/insights"
               className="text-[#D2A679] font-semibold inline-flex items-center gap-2 hover:text-[#B87333]"
             >
               Back to Insights
@@ -68,9 +68,10 @@ export default function BlogsPage() {
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 sm:gap-6">
             {blogs.map((a) => (
-              <article
+              <Link
+                href={`/insights/blogs/${a.slug}`}
                 key={a.id}
-                className="group overflow-hidden rounded-2xl border border-white/10 bg-white/[0.03] hover:border-[#D2A679] hover:bg-white/[0.05] transition-all duration-300 cursor-pointer flex flex-col"
+                className="group overflow-hidden rounded-2xl border border-white/10 bg-white/[0.03] hover:border-[#D2A679] hover:bg-white/[0.05] transition-all duration-300 cursor-pointer flex flex-col block"
               >
                 <div className="relative overflow-hidden aspect-video">
                   <img
@@ -91,12 +92,12 @@ export default function BlogsPage() {
                   </h3>
                   <div className="flex items-center justify-between text-white/30 text-[10px] sm:text-xs pt-2 sm:pt-3 border-t border-white/10">
                     <span className="flex items-center gap-1"><Calendar size={9} /> {a.created_at}</span>
-                    <Link href={`/insights/blogs/${a.slug}`} className="text-[#D2A679] font-medium flex items-center gap-0.5 group-hover:gap-2 transition-all duration-200">
+                    <div className="text-[#D2A679] font-medium flex items-center gap-0.5 group-hover:gap-2 transition-all duration-200">
                       Read <ArrowRight size={10} />
-                    </Link>
+                    </div>
                   </div>
                 </div>
-              </article>
+              </Link>
             ))}
           </div>
         </div>

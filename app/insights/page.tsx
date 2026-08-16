@@ -79,9 +79,10 @@ export default function InsightsPage() {
         <div className="max-w-7xl mx-auto">
           <div className="grid gap-5 lg:grid-cols-3">
             {categories.map((category) => (
-              <div
+              <Link
+                href={category.href}
                 key={category.title}
-                className="group relative overflow-hidden rounded-3xl border border-white/10 transition-all duration-300 hover:border-[#D2A679]"
+                className="group relative overflow-hidden rounded-3xl border border-white/10 transition-all duration-300 hover:border-[#D2A679] block"
               >
                 {/* Background Image */}
                 <img
@@ -112,15 +113,14 @@ export default function InsightsPage() {
                     </p>
                   </div>
 
-                  <Link
-                    href={category.href}
-                    className="mt-6 inline-flex items-center gap-2 text-[#D2A679] font-semibold text-sm sm:text-base hover:text-white transition-colors"
+                  <div
+                    className="mt-6 inline-flex items-center gap-2 text-[#D2A679] font-semibold text-sm sm:text-base group-hover:text-white transition-colors"
                   >
                     {category.cta}
                     <ArrowRight size={16} />
-                  </Link>
+                  </div>
                 </div>
-              </div>
+              </Link>
             ))}
           </div>
         </div>

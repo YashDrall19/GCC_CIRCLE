@@ -8,7 +8,6 @@ import { useEffect, useState } from 'react';
 import Navbar from '@/components/navbar';
 import Footer from '@/components/footer';
 import ParticlesBackground from '@/components/particles-background';
-import CursorGlow from '@/components/cursor-glow';
 import IntroLoader from '@/components/IntroLoader';
 import { AuthProvider } from '@/contexts/AuthContext';
 
@@ -20,7 +19,6 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   const [loading, setLoading] = useState(true);
-  const [isMobile, setIsMobile] = useState(false);
   const pathname = usePathname();
 
   const isAdminRoute = pathname?.startsWith('/admin');
@@ -38,13 +36,6 @@ export default function RootLayout({
   useEffect(() => {
     if (isAdminRoute) return;
 
-    // Detect mobile/touch devices
-    const checkMobile = () => {
-      setIsMobile(window.matchMedia('(hover: none) and (pointer: coarse)').matches || window.innerWidth < 768);
-    };
-    checkMobile();
-    window.addEventListener('resize', checkMobile);
-
     // Fallback timeout in case video is slow or fails
     const timer = setTimeout(() => {
       setLoading(false);
@@ -52,7 +43,6 @@ export default function RootLayout({
 
     return () => {
       clearTimeout(timer);
-      window.removeEventListener('resize', checkMobile);
     };
   }, [isAdminRoute]);
 
@@ -82,7 +72,6 @@ export default function RootLayout({
           ) : (
             <>
               <ParticlesBackground />
-              {!isMobile && <CursorGlow />}
               <Navbar />
 
               <main className="min-h-screen">
