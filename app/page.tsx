@@ -98,7 +98,7 @@ export default function HomePage() {
   return (
     <main className="bg-transparent text-white relative">
       {/* Hero with hologram intro */}
-      <section className="relative min-h-screen flex flex-col items-center justify-center overflow-hidden tech-grid">
+      <section className="relative min-h-screen flex flex-col items-center justify-center [@media(max-height:700px)]:justify-start [@media(max-height:700px)]:pt-28 overflow-hidden tech-grid">
         {/* Animated orbital rings - hologram effect */}
         <div className="absolute inset-0 pointer-events-none flex items-center justify-center overflow-hidden">
           <div className="relative w-[90vw] max-w-[800px] aspect-square">
