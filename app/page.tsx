@@ -6,7 +6,6 @@ import { ArrowRight, Users, Zap, Globe, ChevronDown, CircleDot } from 'lucide-re
 import ScrollReveal from '@/components/scroll-reveal';
 import HologramText from '@/components/hologram-text';
 import GeneratorText from '@/components/generator-text';
-import { upcomingEvents } from './events/data';
 import Image from 'next/image';
 
 const stats = [
@@ -90,10 +89,48 @@ const testimonials = [
 
 export default function HomePage() {
   const [mounted, setMounted] = useState(false);
+  const [upcomingEvents, setUpcomingEvents] = useState<any[]>([]);
 
   useEffect(() => {
     setMounted(true);
   }, []);
+
+  useEffect(() => {
+    const fetchUpcomingEvents = async () => {
+      try {
+        const response = await fetch('/api/admin/events');
+        const data = await response.json();
+
+        if (!data.success) return;
+
+        const today = new Date();
+        today.setHours(0, 0, 0, 0);
+
+        setUpcomingEvents((data.data || []).filter((event: any) => {
+          if (event?.date && /^\d{4}-\d{2}-\d{2}$/.test(event.date)) {
+            return new Date(event.date) >= today;
+          }
+
+          return Boolean(event?.registrations_open);
+        }));
+      } catch (error) {
+        console.error('Failed to fetch upcoming events', error);
+      }
+    };
+
+    fetchUpcomingEvents();
+  }, []);
+
+  const getEventDateLabel = (event: any) => {
+    if (event?.date && /^\d{4}-\d{2}-\d{2}$/.test(event.date)) {
+      return new Date(event.date).toLocaleDateString('en-US', {
+        month: 'long',
+        year: 'numeric',
+      });
+    }
+
+    return [event?.month, event?.year].filter(Boolean).join(' ');
+  };
 
   return (
     <main className="bg-transparent text-white relative">
@@ -358,22 +395,21 @@ export default function HomePage() {
             </div>
             <div className="grid md:grid-cols-3 gap-6">
               {upcomingEvents.map((e, i) => (
-                <ScrollReveal key={e.city + e.month} delay={i * 100}>
+                <ScrollReveal key={e.slug || e.id} delay={i * 100}>
                   <div className="group relative overflow-hidden rounded-2xl border border-[#D2A679]/20 bg-[#0a0e1a]/60 backdrop-blur-sm hover:border-[#D2A679]/50 transition-all duration-300 p-8 glow-box">
                     <div className="absolute top-0 right-0 w-32 h-32 bg-[#D2A679]/10 rounded-full -translate-y-1/2 translate-x-1/2 group-hover:bg-[#D2A679]/20 transition-colors duration-300" />
                     <div className="relative">
-                      <div className="text-[#D2A679] text-sm font-semibold uppercase tracking-widest mb-1 glow-text">{e.month} {e.year}</div>
-                      <div className="text-3xl font-bold mb-2">{e.type}</div>
+                      <div className="text-[#D2A679] text-sm font-semibold uppercase tracking-widest mb-1 glow-text">{getEventDateLabel(e)}</div>
+                      <div className="text-3xl font-bold mb-2">{e.name || e.type}</div>
                       <div className="text-white/50 text-sm">{e.city}</div>
-                      {e.registrations_open ?
+                      {e.slug ?
                         <Link
-                          href="/events"
+                          href={`/events/${e.slug}`}
                           className="mt-6 inline-flex items-center gap-1.5 text-sm text-[#D2A679] font-medium hover:gap-3 transition-all duration-200"
                         >
-                          Register <ArrowRight size={14} />
-                        </Link> :
-                        <p className="mt-6 inline-flex items-center gap-1.5 text-sm text-[#D2A679] font-medium hover:gap-3 transition-all duration-200">Registrations Closed</p>
-                      }
+                          View Event <ArrowRight size={14} />
+                        </Link>
+                      : null}
                     </div>
                   </div>
                 </ScrollReveal>
