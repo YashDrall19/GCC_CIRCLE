@@ -199,7 +199,7 @@ export default function EventsPage() {
 
                         {e?.registrations_open
                           ? "Registrations Open"
-                          : "Registrations Opening Soon"}
+                          : "Registrations Closed"}
                       </div>
                       </div>
                       <br /><br />

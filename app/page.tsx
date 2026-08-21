@@ -372,7 +372,7 @@ export default function HomePage() {
                         >
                           Register <ArrowRight size={14} />
                         </Link> :
-                        <p className="mt-6 inline-flex items-center gap-1.5 text-sm text-[#D2A679] font-medium hover:gap-3 transition-all duration-200">Registrations Opening Soon</p>
+                        <p className="mt-6 inline-flex items-center gap-1.5 text-sm text-[#D2A679] font-medium hover:gap-3 transition-all duration-200">Registrations Closed</p>
                       }
                     </div>
                   </div>
