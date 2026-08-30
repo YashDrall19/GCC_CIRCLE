@@ -13,6 +13,7 @@ export async function GET(req: Request) {
 
     const id = searchParams.get("id");
     const active = searchParams.get("active");
+    const organic = searchParams.get("organic");
 
     // Get single record
     if (id) {
@@ -39,10 +40,20 @@ export async function GET(req: Request) {
 
     let query = "SELECT * FROM leads";
     const params: any[] = [];
+    const filters: string[] = [];
 
     if (active !== null) {
-      query += " WHERE active = ?";
-      params.push(active);
+      filters.push("active = ?");
+      params.push(active === "true" || active === "1" ? 1 : 0);
+    }
+
+    if (organic !== null) {
+      filters.push("organic = ?");
+      params.push(organic === "true" || organic === "1" ? 1 : 0);
+    }
+
+    if (filters.length > 0) {
+      query += ` WHERE ${filters.join(" AND ")}`;
     }
 
     query += " ORDER BY created_at DESC";

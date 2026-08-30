@@ -13,6 +13,9 @@ interface Legend {
   id: string;
   first_name: string;
   last_name: string;
+  email?: string;
+  phone?: string;
+  source?: string;
   title: string;
   company: string;
   linkedin: string;
@@ -21,6 +24,9 @@ interface Legend {
   type: string;
   date: string;
   active: boolean;
+  organic?: boolean;
+  agreed?: boolean;
+  whatsapp?: boolean;
   created_at: string;
   questionnaire?: AnswerInput[];
 }
@@ -37,12 +43,18 @@ export default function LegendsManagementPage() {
   const [questions, setQuestions] = useState<Question[]>([]);
   const [loading, setLoading] = useState(true);
   const [deleteConfirm, setDeleteConfirm] = useState<string | null>(null);
+  const [activeTab, setActiveTab] = useState<'organic' | 'non-organic'>('organic');
+  const [viewingLegend, setViewingLegend] = useState<Legend | null>(null);
+  const [showViewModal, setShowViewModal] = useState(false);
 
   const [editingLegend, setEditingLegend] = useState<Legend | null>(null);
   const [showEditModal, setShowEditModal] = useState(false);
   const [editForm, setEditForm] = useState({
     first_name: '',
     last_name: '',
+    email: '',
+    phone: '',
+    source: '',
     title: '',
     company: '',
     linkedin: '',
@@ -51,6 +63,9 @@ export default function LegendsManagementPage() {
     type: 'tech',
     date: '',
     active: true,
+    organic: true,
+    agreed: false,
+    whatsapp: false,
   });
   const [editAnswers, setEditAnswers] = useState<AnswerInput[]>([]);
   const [editLoading, setEditLoading] = useState(false);
@@ -113,7 +128,7 @@ export default function LegendsManagementPage() {
   const fetchLegends = useCallback(async () => {
     setLoading(true);
     try {
-      const res = await fetch('/api/admin/legends');
+      const res = await fetch(`/api/admin/legends?organic=${activeTab === 'organic' ? 1 : 0}`);
       const data = await res.json();
       if (data.success) {
         setLegends(data.data);
@@ -123,7 +138,7 @@ export default function LegendsManagementPage() {
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [activeTab]);
 
   const fetchQuestions = useCallback(async () => {
     try {
@@ -142,6 +157,11 @@ export default function LegendsManagementPage() {
     fetchQuestions();
   }, [fetchLegends, fetchQuestions]);
 
+  const openViewModal = (legend: Legend) => {
+    setViewingLegend(legend);
+    setShowViewModal(true);
+  };
+
   const handleEdit = async (legend: Legend) => {
     // Fetch full legend data with answers
     setSelectedFile(null);
@@ -155,6 +175,9 @@ export default function LegendsManagementPage() {
         setEditForm({
           first_name: fullLegend.first_name || '',
           last_name: fullLegend.last_name || '',
+          email: fullLegend.email || '',
+          phone: fullLegend.phone || '',
+          source: fullLegend.source || '',
           title: fullLegend.title || '',
           company: fullLegend.company || '',
           linkedin: fullLegend.linkedin || '',
@@ -163,6 +186,9 @@ export default function LegendsManagementPage() {
           type: fullLegend.type || 'tech',
           date: fullLegend.date || '',
           active: fullLegend.active ?? true,
+          organic: fullLegend.organic ?? (activeTab === 'organic'),
+          agreed: fullLegend.agreed ?? false,
+          whatsapp: fullLegend.whatsapp ?? false,
         });
 
         // Map existing answers to questions
@@ -210,7 +236,12 @@ export default function LegendsManagementPage() {
       const res = await fetch(`/api/admin/legends?id=${editingLegend.id}`, {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ ...editForm, image_url: url, questionnaire: editAnswers }),
+        body: JSON.stringify({
+          ...editForm,
+          image_url: url,
+          questionnaire: editAnswers,
+          organic: editForm.organic,
+        }),
       });
 
       const data = await res.json();
@@ -271,6 +302,11 @@ export default function LegendsManagementPage() {
     setPreviewUrl('');
   };
 
+  const closeViewModal = () => {
+    setShowViewModal(false);
+    setViewingLegend(null);
+  };
+
   return (
     <div className="space-y-6">
       <div className="flex items-center justify-between">
@@ -284,6 +320,31 @@ export default function LegendsManagementPage() {
         >
           <Plus size={18} />
           Add Legend
+        </button>
+      </div>
+
+      <div className="flex items-center gap-2 rounded-xl border border-white/10 bg-white/[0.02] p-1 w-fit">
+        <button
+          type="button"
+          onClick={() => setActiveTab('organic')}
+          className={`px-4 py-2 rounded-lg text-sm font-medium transition-colors ${
+            activeTab === 'organic'
+              ? 'bg-[#D2A679] text-white'
+              : 'text-white/60 hover:text-white'
+          }`}
+        >
+          Organic
+        </button>
+        <button
+          type="button"
+          onClick={() => setActiveTab('non-organic')}
+          className={`px-4 py-2 rounded-lg text-sm font-medium transition-colors ${
+            activeTab === 'non-organic'
+              ? 'bg-[#D2A679] text-white'
+              : 'text-white/60 hover:text-white'
+          }`}
+        >
+          Non-Organic
         </button>
       </div>
 
@@ -423,6 +484,12 @@ export default function LegendsManagementPage() {
                       ) : (
                         <div className="flex items-center gap-2">
                           <button
+                            onClick={() => openViewModal(legend)}
+                            className="px-2 py-1 rounded-lg bg-white/5 text-white/70 hover:bg-white/10 hover:text-white text-xs font-medium"
+                          >
+                            View
+                          </button>
+                          <button
                             onClick={() => handleEdit(legend)}
                             className="p-1.5 rounded-lg hover:bg-white/10 text-white/50 hover:text-[#38bdf8] transition-colors"
                           >
@@ -444,6 +511,67 @@ export default function LegendsManagementPage() {
           </div>
         )}
       </div>
+
+      {showViewModal && viewingLegend && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
+          <div className="absolute inset-0 bg-black/60 backdrop-blur-sm" onClick={closeViewModal} />
+          <div className="relative w-full max-w-3xl bg-[#0a0e1a] rounded-2xl border border-white/10 p-6 max-h-[90vh] overflow-y-auto">
+            <div className="flex items-center justify-between mb-6 sticky top-0 bg-[#0a0e1a] pb-4 -mt-2 pt-2 z-10">
+              <h2 className="text-lg font-semibold">Legend Details</h2>
+              <button onClick={closeViewModal} className="p-2 rounded-lg hover:bg-white/10 transition-colors">
+                <X size={18} />
+              </button>
+            </div>
+
+            <div className="space-y-5 text-sm text-white/80">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div><span className="block text-white/50 text-xs uppercase tracking-wide mb-1">First name</span><span>{viewingLegend.first_name || '-'}</span></div>
+                <div><span className="block text-white/50 text-xs uppercase tracking-wide mb-1">Last name</span><span>{viewingLegend.last_name || '-'}</span></div>
+                <div><span className="block text-white/50 text-xs uppercase tracking-wide mb-1">Email</span><span>{viewingLegend.email || '-'}</span></div>
+                <div><span className="block text-white/50 text-xs uppercase tracking-wide mb-1">Phone</span><span>{viewingLegend.phone || '-'}</span></div>
+                <div><span className="block text-white/50 text-xs uppercase tracking-wide mb-1">Source</span><span>{viewingLegend.source || '-'}</span></div>
+                <div><span className="block text-white/50 text-xs uppercase tracking-wide mb-1">Company</span><span>{viewingLegend.company || '-'}</span></div>
+                <div><span className="block text-white/50 text-xs uppercase tracking-wide mb-1">Title</span><span>{viewingLegend.title || '-'}</span></div>
+                <div><span className="block text-white/50 text-xs uppercase tracking-wide mb-1">LinkedIn</span><span>{viewingLegend.linkedin || '-'}</span></div>
+                <div><span className="block text-white/50 text-xs uppercase tracking-wide mb-1">Type</span><span>{viewingLegend.type || '-'}</span></div>
+                <div><span className="block text-white/50 text-xs uppercase tracking-wide mb-1">Date</span><span>{viewingLegend.date || '-'}</span></div>
+                <div><span className="block text-white/50 text-xs uppercase tracking-wide mb-1">Active</span><span>{viewingLegend.active ? 'Yes' : 'No'}</span></div>
+                <div><span className="block text-white/50 text-xs uppercase tracking-wide mb-1">Organic</span><span>{viewingLegend.organic ? 'Yes' : 'No'}</span></div>
+                <div><span className="block text-white/50 text-xs uppercase tracking-wide mb-1">Agreed</span><span>{viewingLegend.agreed ? 'Yes' : 'No'}</span></div>
+                <div><span className="block text-white/50 text-xs uppercase tracking-wide mb-1">WhatsApp</span><span>{viewingLegend.whatsapp ? 'Yes' : 'No'}</span></div>
+              </div>
+
+              {viewingLegend.image_url && (
+                <div>
+                  <span className="block text-white/50 text-xs uppercase tracking-wide mb-2">Image</span>
+                  <img src={viewingLegend.image_url} alt={viewingLegend.first_name || 'legend'} className="max-h-56 rounded-xl object-cover border border-white/10" />
+                </div>
+              )}
+
+              {viewingLegend.quote && (
+                <div>
+                  <span className="block text-white/50 text-xs uppercase tracking-wide mb-2">Quote</span>
+                  <p className="whitespace-pre-line text-white/80">{viewingLegend.quote}</p>
+                </div>
+              )}
+
+              {viewingLegend.questionnaire && viewingLegend.questionnaire.length > 0 && (
+                <div>
+                  <span className="block text-white/50 text-xs uppercase tracking-wide mb-2">Q&A</span>
+                  <div className="space-y-3">
+                    {viewingLegend.questionnaire.map((item, idx) => (
+                      <div key={`${item.question}-${idx}`} className="rounded-xl border border-white/10 bg-white/[0.02] p-3">
+                        <div className="font-medium text-white/80 mb-1">{item.question}</div>
+                        <div className="text-white/65 whitespace-pre-line">{item.answer || '-'}</div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* Edit Modal */}
       {showEditModal && editingLegend && (
@@ -508,6 +636,37 @@ export default function LegendsManagementPage() {
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
                   <label className="block text-white/60 text-xs font-semibold uppercase tracking-wide mb-2">
+                    Email
+                  </label>
+                  <input
+                    type="email"
+                    name="email"
+                    value={editForm.email}
+                    onChange={(e) =>
+                      setEditForm({ ...editForm, email: e.target.value })
+                    }
+                    className="w-full bg-white/[0.05] border border-white/10 rounded-xl px-4 py-2.5 text-sm text-white focus:outline-none focus:border-[#D2A679] transition-colors"
+                  />
+                </div>
+                <div>
+                  <label className="block text-white/60 text-xs font-semibold uppercase tracking-wide mb-2">
+                    Phone
+                  </label>
+                  <input
+                    type="tel"
+                    name="phone"
+                    value={editForm.phone}
+                    onChange={(e) =>
+                      setEditForm({ ...editForm, phone: e.target.value })
+                    }
+                    className="w-full bg-white/[0.05] border border-white/10 rounded-xl px-4 py-2.5 text-sm text-white focus:outline-none focus:border-[#D2A679] transition-colors"
+                  />
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <label className="block text-white/60 text-xs font-semibold uppercase tracking-wide mb-2">
                     Designation
                   </label>
                   <input
@@ -539,6 +698,20 @@ export default function LegendsManagementPage() {
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
                   <label className="block text-white/60 text-xs font-semibold uppercase tracking-wide mb-2">
+                    Source
+                  </label>
+                  <input
+                    type="text"
+                    name="source"
+                    value={editForm.source}
+                    onChange={(e) =>
+                      setEditForm({ ...editForm, source: e.target.value })
+                    }
+                    className="w-full bg-white/[0.05] border border-white/10 rounded-xl px-4 py-2.5 text-sm text-white focus:outline-none focus:border-[#D2A679] transition-colors"
+                  />
+                </div>
+                <div>
+                  <label className="block text-white/60 text-xs font-semibold uppercase tracking-wide mb-2">
                     LinkedIn URL
                   </label>
                   <input
@@ -551,6 +724,9 @@ export default function LegendsManagementPage() {
                     className="w-full bg-white/[0.05] border border-white/10 rounded-xl px-4 py-2.5 text-sm text-white focus:outline-none focus:border-[#D2A679] transition-colors"
                   />
                 </div>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
                   <label className="block text-white/60 text-xs font-semibold uppercase tracking-wide mb-2">
                     Image
@@ -560,7 +736,7 @@ export default function LegendsManagementPage() {
                       <img
                         src={previewUrl || editForm.image_url}
                         alt={editForm.first_name || 'legend'}
-                        className="object-cover rounded-lg"
+                        className="object-cover rounded-lg max-h-32"
                       />
                       <button
                         type="button"
@@ -580,9 +756,6 @@ export default function LegendsManagementPage() {
                     />
                   )}
                 </div>
-              </div>
-
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
                   <label className="block text-white/60 text-xs font-semibold uppercase tracking-wide mb-2">
                     Type
@@ -603,6 +776,9 @@ export default function LegendsManagementPage() {
                     </option>
                   </select>
                 </div>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
                   <label className="block text-white/60 text-xs font-semibold uppercase tracking-wide mb-2">
                     Date *
@@ -619,9 +795,23 @@ export default function LegendsManagementPage() {
                     required
                   />
                 </div>
+                <div>
+                  <label className="block text-white/60 text-xs font-semibold uppercase tracking-wide mb-2">
+                    Organic
+                  </label>
+                  <select
+                    name="organic"
+                    value={editForm.organic ? 'true' : 'false'}
+                    onChange={(e) => setEditForm({ ...editForm, organic: e.target.value === 'true' })}
+                    className="w-full bg-white/[0.05] border border-white/10 rounded-xl px-4 py-2.5 text-sm text-white focus:outline-none focus:border-[#D2A679] transition-colors appearance-none"
+                  >
+                    <option value="true" className="bg-[#0a0e1a]">Yes</option>
+                    <option value="false" className="bg-[#0a0e1a]">No</option>
+                  </select>
+                </div>
               </div>
 
-              <div className="flex items-center gap-3">
+              <div className="flex flex-wrap items-center gap-4">
                 <label className="flex items-center gap-3 cursor-pointer">
                   <input
                     type="checkbox"
@@ -631,9 +821,29 @@ export default function LegendsManagementPage() {
                     }
                     className="h-4 w-4 rounded border-white/15 bg-white/[0.05] text-[#D2A679] focus:ring-0"
                   />
-                  <span className="text-white/70 text-sm">
-                    Active
-                  </span>
+                  <span className="text-white/70 text-sm">Active</span>
+                </label>
+                <label className="flex items-center gap-3 cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={editForm.agreed}
+                    onChange={(e) =>
+                      setEditForm({ ...editForm, agreed: e.target.checked })
+                    }
+                    className="h-4 w-4 rounded border-white/15 bg-white/[0.05] text-[#D2A679] focus:ring-0"
+                  />
+                  <span className="text-white/70 text-sm">Agreed</span>
+                </label>
+                <label className="flex items-center gap-3 cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={editForm.whatsapp}
+                    onChange={(e) =>
+                      setEditForm({ ...editForm, whatsapp: e.target.checked })
+                    }
+                    className="h-4 w-4 rounded border-white/15 bg-white/[0.05] text-[#D2A679] focus:ring-0"
+                  />
+                  <span className="text-white/70 text-sm">WhatsApp</span>
                 </label>
               </div>
 
