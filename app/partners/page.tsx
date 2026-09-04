@@ -6,6 +6,7 @@ import { FaWhatsapp } from "react-icons/fa";
 import jll from "../../public/logo/jll.png";
 import ssot from "../../public/logo/ssot.webp";
 import ugaoo from "../../public/logo/ugaoo.jpeg";
+import knacklabs from "../../public/logo/knacklabs.jpeg";
 import Image from 'next/image';
 
 const benefits = [
@@ -35,6 +36,7 @@ const currentPartners = [
   { name: 'JLL', category: 'Founding Partner', img: jll },
   { name: 'Scaler School of Technology', category: 'Premium Partner', img: ssot },
   { name: 'Ugaoo', category: 'Associate Partner', img: ugaoo },
+  { name: 'Knacklabs', category: 'Associate Partner', img: knacklabs },
 ];
 
 export default function PartnersPage() {
