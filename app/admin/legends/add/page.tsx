@@ -263,13 +263,13 @@ export default function AddLegendPage() {
               />
             </div>
             <div>
-              <label className="block text-white/60 text-xs font-semibold uppercase tracking-wide mb-2">Email *</label>
+              <label className="block text-white/60 text-xs font-semibold uppercase tracking-wide mb-2">Email</label>
               <input
                 type="email"
                 name="email"
                 value={form.email}
                 onChange={handleChange}
-                required
+                // required
                 placeholder="john@company.com"
                 className="w-full bg-white/[0.05] border border-white/10 rounded-xl px-4 py-2.5 text-sm text-white placeholder-white/30 focus:outline-none focus:border-[#D2A679] transition-colors"
               />
@@ -278,7 +278,7 @@ export default function AddLegendPage() {
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
-              <label className="block text-white/60 text-xs font-semibold uppercase tracking-wide mb-2">Mobile (India) *</label>
+              <label className="block text-white/60 text-xs font-semibold uppercase tracking-wide mb-2">Mobile (India)</label>
               <div className="flex gap-2">
                 <span className="bg-white/[0.05] border border-white/15 rounded-xl px-3 py-3 text-sm text-white/50 flex-shrink-0">+91</span>
                 <input
@@ -287,7 +287,7 @@ export default function AddLegendPage() {
                   name="phone"
                   value={form.phone}
                   onChange={handleChange}
-                  required
+                  // required
                   placeholder="9876543210"
                   className="flex-1 bg-white/[0.05] border border-white/10 rounded-xl px-4 py-2.5 text-sm text-white placeholder-white/30 focus:outline-none focus:border-[#D2A679] transition-colors"
                 />
