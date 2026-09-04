@@ -99,12 +99,12 @@ export async function POST(req: Request) {
       organic = false,
     } = body;
 
-    if (!first_name || !last_name || !email) {
-      return NextResponse.json(
-        { success: false, error: 'first_name, last_name and email are required' },
-        { status: 400 }
-      );
-    }
+    // if (!first_name || !last_name || !email) {
+    //   return NextResponse.json(
+    //     { success: false, error: 'first_name, last_name and email are required' },
+    //     { status: 400 }
+    //   );
+    // }
 
     const questionnaireJson = Array.isArray(questionnaire)
       ? JSON.stringify(questionnaire)
