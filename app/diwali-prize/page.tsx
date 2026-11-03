@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import DiwaliPrizeWheel from './diwali-prize-wheel';
+import styles from './page.module.css';
 
 export const metadata: Metadata = {
   title: 'Diwali Wheel of Fortune | Talentiser',
@@ -8,7 +9,7 @@ export const metadata: Metadata = {
 
 export default function DiwaliPrizePage() {
   return (
-    <main className="min-h-screen px-4 py-10 sm:py-16">
+    <main className={styles.page}>
       <DiwaliPrizeWheel />
     </main>
   );

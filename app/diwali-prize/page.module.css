@@ -1,0 +1,15 @@
+.page {
+  min-height: 100vh;
+  padding: 2.5rem 1rem;
+  background:
+    radial-gradient(ellipse at 50% 0, rgb(210 166 121 / 10%), transparent 38rem),
+    radial-gradient(ellipse at 100% 80%, rgb(26 108 255 / 8%), transparent 34rem),
+    #070b14;
+}
+
+@media (min-width: 640px) {
+  .page {
+    padding-top: 4rem;
+    padding-bottom: 4rem;
+  }
+}
