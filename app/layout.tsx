@@ -22,6 +22,7 @@ export default function RootLayout({
   const pathname = usePathname();
 
   const isAdminRoute = pathname?.startsWith('/admin');
+  const isDiwaliPrizeRoute = pathname === '/diwali-prize';
 
   useEffect(() => {
     if (!isAdminRoute) {
@@ -72,13 +73,13 @@ export default function RootLayout({
           ) : (
             <>
               <ParticlesBackground />
-              <Navbar />
+              {!isDiwaliPrizeRoute && <Navbar />}
 
               <main className="min-h-screen">
                 {children}
               </main>
 
-              <Footer />
+              {!isDiwaliPrizeRoute && <Footer />}
 
               <div className="fixed inset-0 pointer-events-none z-[60] overflow-hidden opacity-[0.03]">
                 <div className="absolute inset-x-0 h-px bg-gradient-to-r from-transparent via-[#D2A679] to-transparent animate-scan-line" />

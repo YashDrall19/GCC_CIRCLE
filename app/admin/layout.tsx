@@ -20,6 +20,7 @@ import {
   Newspaper,
   FileDown,
   Play,
+  Gift,
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
@@ -43,6 +44,11 @@ const navItems = [
     label: 'Download Leads',
     href: '/admin/report-downloads',
     icon: FileDown,
+  },
+  {
+    label: 'Diwali Prizes',
+    href: '/admin/diwali-prizes',
+    icon: Gift,
   },
   {
     label: 'Events',
