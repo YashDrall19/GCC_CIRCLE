@@ -18,11 +18,10 @@ export default function RootLayout({
 }: {
   children: React.ReactNode;
 }) {
-  const [loading, setLoading] = useState(true);
   const pathname = usePathname();
-
   const isAdminRoute = pathname?.startsWith('/admin');
   const isDiwaliPrizeRoute = pathname === '/diwali-prize';
+  const [loading, setLoading] = useState(() => !isDiwaliPrizeRoute);
 
   useEffect(() => {
     if (!isAdminRoute) {
@@ -35,7 +34,7 @@ export default function RootLayout({
   }, [loading, isAdminRoute]);
 
   useEffect(() => {
-    if (isAdminRoute) return;
+    if (isAdminRoute || isDiwaliPrizeRoute) return;
 
     // Fallback timeout in case video is slow or fails
     const timer = setTimeout(() => {
@@ -45,7 +44,7 @@ export default function RootLayout({
     return () => {
       clearTimeout(timer);
     };
-  }, [isAdminRoute]);
+  }, [isAdminRoute, isDiwaliPrizeRoute]);
 
   const handleFinish = () => {
     setLoading(false);
@@ -68,7 +67,7 @@ export default function RootLayout({
     <html lang="en">
       <body className={`${inter.className} bg-[#070b14] antialiased overflow-x-hidden`}>
         <AuthProvider>
-          {loading ? (
+          {loading && !isDiwaliPrizeRoute ? (
             <IntroLoader onFinish={handleFinish} />
           ) : (
             <>

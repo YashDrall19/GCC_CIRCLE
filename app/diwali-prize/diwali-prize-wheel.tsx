@@ -24,6 +24,7 @@ const isSpinResult = (value: unknown): value is SpinResult => {
 
 export default function DiwaliPrizeWheel() {
   const canvasRef = useRef<HTMLCanvasElement>(null);
+  const prizeRef = useRef<HTMLDivElement>(null);
   const rotationRef = useRef(0);
   const [identity, setIdentity] = useState('');
   const [number, setNumber] = useState<number | null>(null);
@@ -39,7 +40,7 @@ export default function DiwaliPrizeWheel() {
 
     const center = canvas.width / 2;
     const radius = center - 18;
-    const colors = ['#ff8a1f', '#d6246e', '#f7c948', '#7b1fa2', '#e8590c', '#c2185b'];
+    const colors = ['#1a6cff', '#173b82', '#38bdf8', '#214f9b', '#316ed1', '#12305f'];
     const segmentCount = 12;
 
     for (let index = 0; index < segmentCount; index += 1) {
@@ -52,7 +53,7 @@ export default function DiwaliPrizeWheel() {
       context.closePath();
       context.fillStyle = colors[index % colors.length];
       context.fill();
-      context.strokeStyle = '#fff4d6';
+      context.strokeStyle = '#070b14';
       context.lineWidth = 3;
       context.stroke();
 
@@ -62,19 +63,19 @@ export default function DiwaliPrizeWheel() {
 
       context.beginPath();
       context.arc(decorationX, decorationY, 13, 0, Math.PI * 2);
-      context.fillStyle = 'rgba(255, 244, 214, 0.9)';
+      context.fillStyle = 'rgba(210, 166, 121, 0.9)';
       context.fill();
 
       context.beginPath();
       context.arc(decorationX, decorationY - 3, 5, 0, Math.PI * 2);
-      context.fillStyle = '#ff6a00';
+      context.fillStyle = '#38bdf8';
       context.fill();
     }
 
     context.beginPath();
     context.arc(center, center, radius, 0, Math.PI * 2);
     context.lineWidth = 14;
-    context.strokeStyle = '#f7c948';
+    context.strokeStyle = '#d2a679';
     context.stroke();
 
     for (let index = 0; index < 36; index += 1) {
@@ -87,7 +88,7 @@ export default function DiwaliPrizeWheel() {
         0,
         Math.PI * 2
       );
-      context.fillStyle = index % 2 ? '#fff4d6' : '#ff8a1f';
+      context.fillStyle = index % 2 ? '#d2a679' : '#38bdf8';
       context.fill();
     }
   }, []);
@@ -164,6 +165,12 @@ export default function DiwaliPrizeWheel() {
 
   const hasResult = number !== null && !busy;
 
+  useEffect(() => {
+    if (hasResult) {
+      prizeRef.current?.focus({ preventScroll: true });
+    }
+  }, [hasResult]);
+
   return (
     <section className={styles.wheel} aria-labelledby="diwali-wheel-title">
       <div className={styles.brand}>Talentiser</div>
@@ -212,15 +219,18 @@ export default function DiwaliPrizeWheel() {
         {error}
       </p>
 
-      <div className={`${styles.result} ${hasResult ? styles.resultVisible : ''}`} aria-live="polite">
+      <div
+        className={`${styles.result} ${hasResult ? styles.resultVisible : ''}`}
+        aria-live="polite"
+      >
         {hasResult && (
           <>
-            <div className={styles.resultLabel}>Your lucky number</div>
-            <div className={styles.resultNumber}>{number}</div>
-            <div className={styles.resultLabel}>{gift ? 'You have won' : 'Your result'}</div>
-            <div className={styles.gift}>
+            <div className={styles.resultLabel}>{gift ? 'Your prize' : 'Your result'}</div>
+            <div ref={prizeRef} className={styles.gift} tabIndex={-1}>
               {gift || 'Better luck next time! Your Diwali luck is still loading.'}
             </div>
+            <div className={styles.resultNumberLabel}>Your lucky number</div>
+            <div className={styles.resultNumber}>{number}</div>
             <p className={styles.note}>
               {repeat
                 ? 'You have already spun. This is your result.'
