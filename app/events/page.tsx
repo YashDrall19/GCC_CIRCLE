@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { ArrowRight, Calendar, Users, Coffee, Wind, CheckCircle2, Clock3, Lightbulb } from 'lucide-react';
 import Script from 'next/script';
 import Image from 'next/image';
+import PageMotion from '@/components/PageMotion';
 
 export default function EventsPage() {
   const [events, setEvents] = useState<any[]>([]);
@@ -95,7 +96,7 @@ export default function EventsPage() {
   ];
 
   return (
-    <main className="bg-[#070b14] text-white pt-16 sm:pt-20">
+    <PageMotion className="bg-[#070b14] text-white pt-16 sm:pt-20">
       {/* Hero */}
       <section className="relative py-16 sm:py-24 lg:py-28 px-4 sm:px-6 overflow-hidden">
         <div className="absolute inset-0 pointer-events-none">
@@ -308,6 +309,6 @@ export default function EventsPage() {
         src="https://embed.lu.ma/checkout-button.js"
         strategy="lazyOnload"
       />
-    </main>
+    </PageMotion>
   );
 }

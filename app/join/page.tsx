@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react';
 import { ArrowRight, CircleCheck as CheckCircle, Users, Zap, Globe, Mic, X } from 'lucide-react';
 import { urls } from '@/constants/api';
+import PageMotion from '@/components/PageMotion';
 
 const benefits = [
   "Invitation-only access to executive roundtables, mixers, and leadership experiences",
@@ -65,7 +66,7 @@ export default function JoinPage() {
   };
 
   return (
-    <main className="bg-[#070b14] text-white pt-16 sm:pt-20">
+    <PageMotion className="bg-[#070b14] text-white pt-16 sm:pt-20">
       {/* Hero */}
       <section className="relative py-14 sm:py-20 px-4 sm:px-6 overflow-hidden">
         <div className="absolute inset-0 pointer-events-none">
@@ -507,6 +508,6 @@ export default function JoinPage() {
           </div>
         </div>
       )}
-    </main>
+    </PageMotion>
   );
 }

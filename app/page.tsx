@@ -7,6 +7,7 @@ import ScrollReveal from '@/components/scroll-reveal';
 import HologramText from '@/components/hologram-text';
 import GeneratorText from '@/components/generator-text';
 import Image from 'next/image';
+import PageMotion from '@/components/PageMotion';
 
 const stats = [
   { value: '400+', label: 'Leaders & Counting' },
@@ -92,7 +93,10 @@ export default function HomePage() {
   const [upcomingEvents, setUpcomingEvents] = useState<any[]>([]);
 
   useEffect(() => {
-    setMounted(true);
+    const startHero = () => setMounted(true);
+    if (document.documentElement.dataset.gccIntroComplete === 'true') startHero();
+    window.addEventListener('gcc-intro-complete', startHero);
+    return () => window.removeEventListener('gcc-intro-complete', startHero);
   }, []);
 
   useEffect(() => {
@@ -133,9 +137,9 @@ export default function HomePage() {
   };
 
   return (
-    <main className="bg-transparent text-white relative">
+    <PageMotion className="bg-transparent text-white relative">
       {/* Hero with hologram intro */}
-      <section className="relative min-h-screen flex flex-col items-center justify-center [@media(max-height:700px)]:justify-start [@media(max-height:700px)]:pt-28 overflow-hidden tech-grid">
+      <section className="relative min-h-screen max-w-[100vw] flex flex-col items-center justify-center [@media(max-height:700px)]:justify-start [@media(max-height:700px)]:pt-28 overflow-hidden tech-grid">
         {/* Animated orbital rings - hologram effect */}
         <div className="absolute inset-0 pointer-events-none flex items-center justify-center overflow-hidden">
           <div className="relative w-[90vw] max-w-[800px] aspect-square">
@@ -176,7 +180,7 @@ export default function HomePage() {
         </div>
 
         {/* Radial glows */}
-        <div className="absolute inset-0 pointer-events-none">
+        <div className="absolute inset-0 overflow-hidden pointer-events-none">
           <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[1000px] h-[1000px] rounded-full bg-[#D2A679]/8 blur-[150px]" />
           <div className="absolute top-1/3 right-1/4 w-[500px] h-[500px] rounded-full bg-[#38bdf8]/5 blur-[100px]" />
           <div className="absolute bottom-1/4 left-1/3 w-[400px] h-[400px] rounded-full bg-[#D2A679]/5 blur-[80px]" />
@@ -203,9 +207,13 @@ export default function HomePage() {
           <h1 className="text-5xl sm:text-6xl md:text-7xl lg:text-8xl font-bold leading-[1.05] tracking-tight mb-6">
             <HologramText className="block text-white">Connect.</HologramText>{""}
             <HologramText className="block text-white" delay={100}>Network.</HologramText>
-            <GeneratorText className="block bg-gradient-to-r from-[#1a6cff] to-[#38bdf8] bg-clip-text text-transparent">
-              Influence.
-            </GeneratorText>
+            {mounted ? (
+              <GeneratorText className="block bg-gradient-to-r from-[#1a6cff] to-[#38bdf8] bg-clip-text text-transparent">
+                Influence.
+              </GeneratorText>
+            ) : (
+              <span className="block opacity-0" aria-hidden="true">Influence.</span>
+            )}
           </h1>
 
           <p className="text-lg md:text-xl text-white/60 max-w-2xl mx-auto leading-relaxed mb-10">
@@ -366,7 +374,7 @@ export default function HomePage() {
                       {p.icon}
                     </div>
                     <h3 className="text-2xl font-bold mb-3">{p.title}</h3>
-                    <p className="text-white/55 leading-relaxed">{p.desc}</p>
+                    <div className="text-white/55 leading-relaxed">{p.desc}</div>
                   </div>
                 </ScrollReveal>
               ))}
@@ -479,6 +487,6 @@ export default function HomePage() {
           </div>
         </section>
       </ScrollReveal>
-    </main>
+    </PageMotion>
   );
 }

@@ -1,91 +1,51 @@
-'use client';
-
-import './globals.css';
+import type { Metadata } from 'next';
 import { Inter } from 'next/font/google';
-import { usePathname } from 'next/navigation';
-import { useEffect, useState } from 'react';
-
-import Navbar from '@/components/navbar';
-import Footer from '@/components/footer';
-import ParticlesBackground from '@/components/particles-background';
-import IntroLoader from '@/components/IntroLoader';
-import { AuthProvider } from '@/contexts/AuthContext';
+import './globals.css';
+import SiteShell from '@/components/SiteShell';
+import { defaultDescription, siteName, siteUrl } from '@/lib/seo';
 
 const inter = Inter({ subsets: ['latin'] });
 
-export default function RootLayout({
-  children,
-}: {
-  children: React.ReactNode;
-}) {
-  const pathname = usePathname();
-  const isAdminRoute = pathname?.startsWith('/admin');
-  const isDiwaliPrizeRoute = pathname === '/diwali-prize';
-  const [loading, setLoading] = useState(() => !isDiwaliPrizeRoute);
+export const metadata: Metadata = {
+  metadataBase: new URL(siteUrl),
+  title: { default: 'GCC Circle | India\'s GCC Leadership Community', template: '%s | GCC Circle' },
+  description: defaultDescription,
+  applicationName: siteName,
+  keywords: ['GCC leaders India', 'Global Capability Centres', 'GCC community', 'GCC events', 'technology leadership', 'talent leadership'],
+  authors: [{ name: 'GCC Circle' }],
+  creator: 'GCC Circle',
+  publisher: 'GCC Circle',
+  formatDetection: { email: false, address: false, telephone: false },
+  openGraph: {
+    type: 'website',
+    locale: 'en_IN',
+    url: siteUrl,
+    siteName,
+    title: "GCC Circle | India's GCC Leadership Community",
+    description: defaultDescription,
+    images: [{ url: '/banners/gcchomepage.png', width: 1200, height: 630, alt: 'GCC Circle leadership community' }],
+  },
+  twitter: { card: 'summary_large_image', images: ['/banners/gcchomepage.png'] },
+  verification: { google: process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION },
+};
 
-  useEffect(() => {
-    if (!isAdminRoute) {
-      document.body.style.overflow = loading ? 'hidden' : 'auto';
-    }
+const organizationSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'Organization',
+  name: siteName,
+  url: siteUrl,
+  logo: `${siteUrl}/logo/whitelogo.png`,
+  description: defaultDescription,
+  sameAs: ['https://www.linkedin.com/company/gcc-circle'],
+  parentOrganization: { '@type': 'Organization', name: 'Talentiser', url: 'https://talentiser.com' },
+};
 
-    return () => {
-      document.body.style.overflow = 'auto';
-    };
-  }, [loading, isAdminRoute]);
-
-  useEffect(() => {
-    if (isAdminRoute || isDiwaliPrizeRoute) return;
-
-    // Fallback timeout in case video is slow or fails
-    const timer = setTimeout(() => {
-      setLoading(false);
-    }, 5000);
-
-    return () => {
-      clearTimeout(timer);
-    };
-  }, [isAdminRoute, isDiwaliPrizeRoute]);
-
-  const handleFinish = () => {
-    setLoading(false);
-  };
-
-  // Admin routes have their own layout
-  if (isAdminRoute) {
-    return (
-      <html lang="en">
-        <body className={`${inter.className} bg-[#070b14] antialiased overflow-x-hidden`}>
-          <AuthProvider>
-            {children}
-          </AuthProvider>
-        </body>
-      </html>
-    );
-  }
-
+export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en">
       <body className={`${inter.className} bg-[#070b14] antialiased overflow-x-hidden`}>
-        <AuthProvider>
-          {loading && !isDiwaliPrizeRoute ? (
-            <IntroLoader onFinish={handleFinish} />
-          ) : (
-            <>
-              <ParticlesBackground />
-              {!isDiwaliPrizeRoute && <Navbar />}
-
-              <main className="min-h-screen">
-                {children}
-              </main>
-
-              {!isDiwaliPrizeRoute && <Footer />}
-
-              <div className="fixed inset-0 pointer-events-none z-[60] overflow-hidden opacity-[0.03]">
-                <div className="absolute inset-x-0 h-px bg-gradient-to-r from-transparent via-[#D2A679] to-transparent animate-scan-line" />
-              </div>
-            </>
-          )}
-        </AuthProvider>
+        <SiteShell>{children}</SiteShell>
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(organizationSchema) }} />
       </body>
     </html>
   );

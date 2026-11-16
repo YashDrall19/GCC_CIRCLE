@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { ArrowRight, Calendar, Mail } from 'lucide-react';
 import { insights } from './data';
 import { FaWhatsapp } from 'react-icons/fa';
+import PageMotion from '@/components/PageMotion';
 
 const tagColors: Record<string, string> = {
   'AI Strategy': 'bg-blue-500/15 text-blue-400 border-blue-500/30',
@@ -47,7 +48,7 @@ export default function InsightsPage() {
   const featured = insights[1] || insights[0];
 
   return (
-    <main className="bg-[#070b14] text-white pt-16 sm:pt-20">
+    <PageMotion className="bg-[#070b14] text-white pt-16 sm:pt-20">
       {/* Hero */}
       <section className="relative py-16 sm:py-24 px-4 sm:px-6 overflow-hidden">
         <div className="absolute inset-0 pointer-events-none">
@@ -201,6 +202,6 @@ export default function InsightsPage() {
         </div>
       </section>
       
-    </main>
+    </PageMotion>
   );
 }

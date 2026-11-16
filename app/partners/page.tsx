@@ -8,6 +8,7 @@ import ssot from "../../public/logo/ssot.webp";
 import ugaoo from "../../public/logo/ugaoo.jpeg";
 import knacklabs from "../../public/logo/knacklabs.jpeg";
 import Image from 'next/image';
+import PageMotion from '@/components/PageMotion';
 
 const benefits = [
   {
@@ -41,7 +42,7 @@ const currentPartners = [
 
 export default function PartnersPage() {
   return (
-    <main className="bg-[#070b14] text-white pt-16 sm:pt-20">
+    <PageMotion className="bg-[#070b14] text-white pt-16 sm:pt-20">
       {/* Hero */}
       <section className="relative py-16 sm:py-24 lg:py-28 px-4 sm:px-6 overflow-hidden">
         <div className="absolute inset-0 pointer-events-none">
@@ -149,6 +150,6 @@ export default function PartnersPage() {
           </div>
         </div>
       </section>
-    </main>
+    </PageMotion>
   );
 }

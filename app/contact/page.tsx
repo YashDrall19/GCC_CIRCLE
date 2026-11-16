@@ -4,6 +4,7 @@ import { useState } from 'react';
 import Link from 'next/link';
 import { Mail, Phone, Linkedin, ArrowRight, CircleCheck as CheckCircle, MapPin } from 'lucide-react';
 import { urls } from '@/constants/api';
+import PageMotion from '@/components/PageMotion';
 
 export default function ContactPage() {
   const [form, setForm] = useState({ name: '', email: '', message: '', phone: '', linkedin: '', purpose: '' });
@@ -30,7 +31,7 @@ export default function ContactPage() {
   };
 
   return (
-    <main className="bg-[#070b14] text-white pt-16 sm:pt-20">
+    <PageMotion className="bg-[#070b14] text-white pt-16 sm:pt-20">
       {/* Hero */}
       <section className="relative py-16 sm:py-24 px-4 sm:px-6 overflow-hidden">
         <div className="absolute inset-0 pointer-events-none">
@@ -260,6 +261,6 @@ export default function ContactPage() {
           </div>
         </div>
       </section>
-    </main>
+    </PageMotion>
   );
 }

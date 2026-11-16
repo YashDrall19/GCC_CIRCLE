@@ -60,7 +60,7 @@ export default function Navbar() {
               alt="GCC Circle"
               width={400}
               height={140}
-              className="h-24 sm:h-40 lg:h-48 xl:h-56 w-auto"
+              className="h-36 sm:h-40 lg:h-48 xl:h-56 w-auto"
               priority
             />
           </Link>

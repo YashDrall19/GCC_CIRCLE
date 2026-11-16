@@ -1,197 +1,84 @@
 'use client';
 
-import { useEffect } from 'react';
+import Image from 'next/image';
+import { useRef } from 'react';
+import { useGSAP } from '@gsap/react';
+import { gsap } from 'gsap';
 
 interface Props {
   onFinish: () => void;
 }
 
+/** A short brand film, not a loading state. */
 export default function IntroLoader({ onFinish }: Props) {
-  useEffect(() => {
-    const timer = setTimeout(() => {
-      onFinish();
-    }, 2200);
+  const intro = useRef<HTMLDivElement>(null);
+  const finishIntro = () => {
+    document.documentElement.dataset.gccIntroComplete = 'true';
+    window.dispatchEvent(new Event('gcc-intro-complete'));
+    onFinish();
+  };
 
-    return () => clearTimeout(timer);
-  }, [onFinish]);
+  useGSAP(() => {
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const timeline = gsap.timeline({ onComplete: finishIntro });
+
+    if (reducedMotion) {
+      timeline.to(intro.current, { opacity: 0, duration: 0.2, delay: 0.35 });
+      return;
+    }
+
+    timeline
+      .set('[data-intro-line]', { transformOrigin: 'left center' })
+      .from('[data-intro-word]', { xPercent: -14, opacity: 0, duration: 0.78, ease: 'power4.out', stagger: 0.13 }, 0.28)
+      .from('[data-intro-line]', { scaleX: 0, duration: 0.7, ease: 'power3.out', stagger: 0.1 }, 0.5)
+      .to('[data-intro-word]', { xPercent: 8, opacity: 0.18, duration: 0.85, ease: 'power2.inOut', stagger: 0.04 }, 1.35)
+      .from('[data-intro-logo-wrap]', { clipPath: 'inset(0 100% 0 0)', duration: 1.05, ease: 'power4.inOut' }, 1.45)
+      .from('[data-intro-logo]', { scale: 0.9, opacity: 0, duration: 0.9, ease: 'expo.out' }, 1.45)
+      .from('[data-intro-copy]', { y: 18, opacity: 0, duration: 0.65, ease: 'power3.out', stagger: 0.1 }, 1.85)
+      .to('[data-intro-beam]', { xPercent: 125, duration: 1.5, ease: 'power1.inOut', stagger: 0.18 }, 1.65)
+      .to('[data-intro-logo]', { scale: 1.045, duration: 0.65, ease: 'power2.inOut' }, 2.55)
+      .to('[data-intro-copy], [data-intro-word], [data-intro-line]', { opacity: 0, y: -14, duration: 0.42, ease: 'power2.in' }, 2.82)
+      .to('[data-intro-logo-wrap]', { scale: 1.45, opacity: 0, filter: 'blur(7px)', duration: 0.7, ease: 'power3.in' }, 2.9)
+      .to(intro.current, { opacity: 0, duration: 0.28, ease: 'power2.out' }, 3.4);
+  }, { scope: intro, dependencies: [onFinish] });
 
   return (
-    <div className="fixed inset-0 z-[9999] overflow-hidden bg-[#070b14]">
-      {/* Aurora */}
-      <div
-        className="
-          absolute
-          left-1/2
-          top-1/2
-          h-[350px] sm:h-[550px]
-          w-[350px] sm:w-[550px]
-          -translate-x-1/2
-          -translate-y-1/2
-          rounded-full
-          bg-sky-500/10
-          blur-[100px] sm:blur-[140px]
-          animate-[aurora_6s_ease-in-out_infinite]
-        "
-      />
+    <div ref={intro} className="fixed inset-0 z-[9999] overflow-hidden bg-[#07101c] text-white">
+      <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_75%_20%,rgba(26,108,255,.18),transparent_38%),radial-gradient(ellipse_at_20%_82%,rgba(210,166,121,.12),transparent_34%)]" />
+      <div className="absolute inset-0 opacity-40 [background-image:linear-gradient(90deg,rgba(255,255,255,.04)_1px,transparent_1px),linear-gradient(rgba(255,255,255,.035)_1px,transparent_1px)] [background-size:clamp(36px,6vw,72px)_clamp(36px,6vw,72px)] [mask-image:linear-gradient(to_bottom,transparent,black_20%,black_80%,transparent)]" />
 
-      {/* Background Glow */}
-      <div className="absolute inset-0">
-        <div className="absolute left-1/2 top-1/2 h-[400px] sm:h-[700px] w-[400px] sm:w-[700px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-[#1a6cff]/10 blur-[100px] sm:blur-[140px]" />
-        <div className="absolute left-1/2 top-1/2 h-[250px] sm:h-[400px] w-[250px] sm:w-[400px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-[#D2A679]/10 blur-[60px] sm:blur-[100px]" />
+      <div className="absolute inset-0 overflow-hidden" aria-hidden="true">
+        <div data-intro-beam className="absolute -left-[45%] top-[13%] h-px w-[52%] -rotate-[18deg] bg-gradient-to-r from-transparent via-[#52a9ff] to-transparent" />
+        <div data-intro-beam className="absolute -left-[40%] top-[46%] h-px w-[48%] rotate-[9deg] bg-gradient-to-r from-transparent via-white/60 to-transparent" />
+        <div data-intro-beam className="absolute -left-[50%] top-[78%] h-px w-[55%] -rotate-[12deg] bg-gradient-to-r from-transparent via-[#D2A679] to-transparent" />
       </div>
 
-      {/* Grid */}
-      <div
-        className="
-          absolute inset-0 opacity-10
-          bg-[linear-gradient(rgba(255,255,255,.05)_1px,transparent_1px),linear-gradient(90deg,rgba(255,255,255,.05)_1px,transparent_1px)]
-          bg-[size:40px_40px] sm:bg-[size:60px_60px]
-        "
-      />
+      <div className="absolute inset-x-0 top-[12%] select-none overflow-hidden text-[clamp(3.6rem,11vw,10rem)] font-black leading-[.82] tracking-[-.075em] text-white/[0.055] sm:top-[16%]" aria-hidden="true">
+        <p data-intro-word className="whitespace-nowrap">LEAD WITH CLARITY</p>
+        <p data-intro-word className="ml-[9vw] mt-[.2em] whitespace-nowrap">BUILD WHAT&apos;S NEXT</p>
+        <p data-intro-word className="ml-[-4vw] mt-[.2em] whitespace-nowrap">MOVE TOGETHER</p>
+      </div>
 
-      {/* Rings */}
-      <div className="absolute inset-0 flex items-center justify-center">
-        <div className="relative w-[280px] sm:w-[420px] h-[280px] sm:h-[420px]">
-          {/* Network Cross */}
-          <div className="absolute inset-0 animate-[slowPulse_4s_ease-in-out_infinite]">
-            <div className="absolute top-1/2 left-0 right-0 h-px bg-gradient-to-r from-transparent via-sky-400/40 to-transparent" />
-            <div className="absolute left-1/2 top-0 bottom-0 w-px bg-gradient-to-b from-transparent via-[#D2A679]/40 to-transparent" />
-          </div>
+      <div className="absolute left-[8%] right-[8%] top-1/2 h-px bg-white/10" aria-hidden="true">
+        <span data-intro-line className="absolute left-0 top-0 h-px w-[18%] bg-[#D2A679]" />
+        <span data-intro-line className="absolute right-0 top-0 h-px w-[22%] bg-[#59aeff]" />
+      </div>
 
-          <div className="absolute inset-0 rounded-full border border-sky-400/20 animate-[spin_18s_linear_infinite]" />
-          <div className="absolute inset-[25px] sm:inset-[40px] rounded-full border border-[#D2A679]/30 animate-[spinReverse_14s_linear_infinite]" />
-          <div className="absolute inset-[50px] sm:inset-[80px] rounded-full border border-white/10 animate-[spin_10s_linear_infinite]" />
-
-          {/* Orbit Nodes */}
-          <div className="absolute inset-0 animate-[orbit_8s_linear_infinite]">
-            <div className="absolute left-1/2 top-0 h-2.5 w-2.5 sm:h-3 sm:w-3 -translate-x-1/2 rounded-full bg-sky-400 shadow-[0_0_20px_#38bdf8]" />
-          </div>
-          <div className="absolute inset-[25px] sm:inset-[40px] animate-[orbitReverse_10s_linear_infinite]">
-            <div className="absolute left-1/2 top-0 h-2.5 w-2.5 sm:h-3 sm:w-3 -translate-x-1/2 rounded-full bg-[#D2A679] shadow-[0_0_20px_#D2A679]" />
-          </div>
-          <div className="absolute inset-[50px] sm:inset-[80px] animate-[orbit_12s_linear_infinite]">
-            <div className="absolute left-1/2 top-0 h-1.5 w-1.5 sm:h-2 sm:w-2 -translate-x-1/2 rounded-full bg-white shadow-[0_0_15px_white]" />
-          </div>
+      <div className="relative z-10 flex h-full flex-col items-center justify-center px-7 text-center">
+        <div data-intro-logo-wrap className="w-[min(78vw,580px)]">
+          <Image data-intro-logo src="/logo/whitelogo.png" alt="GCC Circle" width={1500} height={1500} priority className="h-auto w-full drop-shadow-[0_16px_45px_rgba(0,0,0,.55)]" />
+        </div>
+        <div className="-mt-[11%] flex flex-col items-center sm:-mt-[9%]">
+          <p data-intro-copy className="text-[10px] font-semibold uppercase tracking-[.38em] text-[#D2A679] sm:text-xs">India&apos;s executive ecosystem</p>
+          <p data-intro-copy className="mt-3 max-w-xs text-xs leading-relaxed text-white/55 sm:max-w-md sm:text-sm">A room for the leaders building the next era of global capability.</p>
         </div>
       </div>
 
-      {/* Content */}
-      <div className="absolute inset-0 flex items-center justify-center">
-        <div className="relative z-10 text-center px-4">
-          <p
-            className="
-              mb-4 sm:mb-5
-              text-[10px] sm:text-xs
-              uppercase
-              tracking-[6px] sm:tracking-[8px]
-              text-sky-400
-              opacity-0
-              animate-[fadeUp_.7s_ease_forwards]
-            "
-          >
-            Leadership • Technology • Innovation
-          </p>
-
-          <h1
-            className="
-              text-4xl sm:text-6xl
-              md:text-7xl
-              font-black
-              tracking-[8px] sm:tracking-[12px]
-              text-white
-              opacity-0
-              animate-[logoReveal_.8s_cubic-bezier(.22,1,.36,1)_forwards]
-            "
-          >
-            GCC
-          </h1>
-
-          <p
-            className="
-              mt-2
-              text-lg sm:text-xl
-              uppercase
-              tracking-[6px] sm:tracking-[8px]
-              text-[#D2A679]
-              font-medium
-              opacity-0
-              animate-[logoReveal_.8s_cubic-bezier(.22,1,.36,1)_forwards_.25s]
-            "
-          >
-            Circle
-          </p>
-
-          <div
-            className="
-              mt-4 sm:mt-6
-              mx-auto
-              h-px
-              w-32 sm:w-44
-              bg-gradient-to-r
-              from-transparent
-              via-[#D2A679]
-              to-transparent
-              opacity-0
-              animate-[fadeUp_.7s_ease_forwards_.4s]
-            "
-          />
-
-          <p
-            className="
-              mt-4 sm:mt-6
-              text-white/60
-              text-xs sm:text-sm
-              md:text-base
-              tracking-[1px] sm:tracking-[2px]
-              opacity-0
-              animate-[fadeUp_.7s_ease_forwards_.5s]
-            "
-          >
-            Global Capability Leaders Network
-          </p>
-
-          {/* Loading Bar */}
-          <div className="relative mt-8 sm:mt-10 w-56 sm:w-72 max-w-[80vw] mx-auto overflow-hidden">
-            <div className="h-[2px] bg-white/10 rounded-full overflow-hidden">
-              <div
-                className="
-                  h-full
-                  w-full
-                  origin-left
-                  scale-x-0
-                  bg-gradient-to-r
-                  from-[#D2A679]
-                  via-sky-400
-                  to-[#1a6cff]
-                  animate-[loaderProgress_2s_ease_forwards]
-                "
-              />
-            </div>
-            <div
-              className="
-                absolute
-                inset-y-0
-                w-16 sm:w-20
-                bg-gradient-to-r
-                from-transparent
-                via-white/70
-                to-transparent
-                animate-[scanner_1.5s_linear_infinite]
-              "
-            />
-          </div>
-        </div>
+      <div className="absolute bottom-7 left-7 right-7 flex items-end justify-between text-left font-mono text-[8px] uppercase tracking-[.2em] text-white/35 sm:bottom-10 sm:left-10 sm:right-10 sm:text-[10px]" data-intro-copy>
+        <span>GCC Circle / 2026</span><span className="text-right">Connect · Network · Influence</span>
       </div>
 
-      {/* Powered By */}
-      <div className="absolute bottom-6 sm:bottom-10 left-1/2 -translate-x-1/2 text-center">
-        <p className="text-[9px] sm:text-[10px] uppercase tracking-[4px] sm:tracking-[5px] text-white/40">
-          Powered by
-        </p>
-        <p className="mt-1 text-xs sm:text-sm font-semibold tracking-[3px] sm:tracking-[4px] uppercase text-[#D2A679]">
-          Talentiser
-        </p>
-      </div>
+      <div className="absolute inset-x-0 bottom-0 z-30 h-[3px] bg-gradient-to-r from-[#D2A679] via-white to-[#1a6cff]" />
     </div>
   );
 }

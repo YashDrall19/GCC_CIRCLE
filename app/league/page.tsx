@@ -6,6 +6,7 @@ import type { Leader } from './data';
 import { leaderTypeMap, leaders1, slugify } from './data';
 import Image from 'next/image';
 import { useCallback, useEffect, useState } from 'react';
+import PageMotion from '@/components/PageMotion';
 
 // const legends: Leader[] = leaders1.map((legend) => ({
 //   ...legend,
@@ -52,7 +53,7 @@ export default function LeaguePage() {
     fetchLegends();
   }, []);
   return (
-    <main className="bg-[#070b14] text-white pt-16 sm:pt-20">
+    <PageMotion className="bg-[#070b14] text-white pt-16 sm:pt-20">
       {/* Hero */}
       <section className="relative py-16 sm:py-24 lg:py-28 px-4 sm:px-6 overflow-hidden">
         <div className="absolute inset-0 pointer-events-none">
@@ -220,6 +221,6 @@ export default function LeaguePage() {
           </div>
         </div>
       </section>
-    </main>
+    </PageMotion>
   );
 }
