@@ -8,6 +8,7 @@ import HologramText from '@/components/hologram-text';
 import GeneratorText from '@/components/generator-text';
 import Image from 'next/image';
 import PageMotion from '@/components/PageMotion';
+import GlobeHeroBackground from '@/components/GlobeHeroBackground';
 
 const stats = [
   { value: '400+', label: 'Leaders & Counting' },
@@ -138,129 +139,86 @@ export default function HomePage() {
 
   return (
     <PageMotion className="bg-transparent text-white relative">
-      {/* Hero with hologram intro */}
-      <section className="relative min-h-screen max-w-[100vw] flex flex-col items-center justify-center [@media(max-height:700px)]:justify-start [@media(max-height:700px)]:pt-28 overflow-hidden tech-grid">
-        {/* Animated orbital rings - hologram effect */}
-        <div className="absolute inset-0 pointer-events-none flex items-center justify-center overflow-hidden">
-          <div className="relative w-[90vw] max-w-[800px] aspect-square">
+      <div className="relative">
+        <GlobeHeroBackground className="z-0" />
+        {/* Hero with hologram intro */}
+        <section className="relative z-10 min-h-screen max-w-[100vw] flex items-start min-[900px]:items-center justify-center overflow-hidden bg-transparent">
+          {/* Hero content */}
+          <div
+            className="relative z-10 w-full max-w-7xl mx-auto px-6 pt-24 pb-16 grid grid-cols-1 min-[900px]:grid-cols-[minmax(0,0.92fr)_minmax(0,1.08fr)] items-center gap-8 min-[900px]:gap-0"
+            style={{
+              opacity: mounted ? 1 : 0,
+              transform: mounted ? 'translateY(0)' : 'translateY(20px)',
+              transition: 'all 0.8s cubic-bezier(0.16, 1, 0.3, 1)',
+              transitionDelay: '0.3s',
+            }}
+          >
+            <div className="relative z-10 text-center min-[900px]:text-left min-[900px]:pr-4">
+              <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full border border-[#1a6cff]/40 bg-[#0a0e1a]/80 backdrop-blur-sm text-[#6ea8fe] text-xs font-semibold uppercase tracking-widest mb-8 hologram-border">
+                <span className="w-1.5 h-1.5 rounded-full bg-[#1a6cff] animate-pulse" />
+                <span className="glow-text">India&apos;s Premier GCC Leadership Network</span>
+              </div>
 
-            {/* Ripple 1 */}
-            <div
-              className="absolute inset-[20%] rounded-full border border-[#1a6cff]/20 animate-ripple"
-              style={{
-                opacity: mounted ? 1 : 0,
-                transition: 'opacity 0.5s',
-              }}
-            />
+              <h1 className="text-5xl sm:text-6xl md:text-7xl xl:text-8xl font-bold leading-[1.02] tracking-tight mb-6">
+                <HologramText className="block text-white">Connect.</HologramText>
+                <HologramText className="block text-white" delay={100}>Network.</HologramText>
+                {mounted ? (
+                  <GeneratorText className="block bg-gradient-to-r from-[#1a6cff] to-[#38bdf8] bg-clip-text text-transparent">
+                    Influence.
+                  </GeneratorText>
+                ) : (
+                  <span className="block opacity-0" aria-hidden="true">Influence.</span>
+                )}
+              </h1>
 
-            {/* Ripple 2 */}
-            <div
-              className="absolute inset-[20%] rounded-full border border-[#1a6cff]/15 animate-ripple"
-              style={{
-                animationDelay: '2s',
-                opacity: mounted ? 1 : 0,
-                transition: 'opacity 0.7s',
-              }}
-            />
+              <p className="text-lg md:text-xl text-white/70 max-w-xl mx-auto min-[900px]:mx-0 leading-relaxed mb-8">
+                Join the GCC Circle — a curated executive ecosystem for CXOs, Site Heads, and senior leaders
+                shaping the future of Global Capability Centres in India.
+              </p>
 
-            {/* Ripple 3 */}
-            <div
-              className="absolute inset-[20%] rounded-full border border-[#D2A679]/15 animate-ripple"
-              style={{
-                animationDelay: '4s',
-                opacity: mounted ? 1 : 0,
-                transition: 'opacity 0.9s',
-              }}
-            />
-
-            {/* Center glow */}
-            <div className="absolute inset-[42%] rounded-full bg-gradient-to-br from-[#1a6cff]/40 to-[#D2A679]/30 blur-xl" />
-
-          </div>
-        </div>
-
-        {/* Radial glows */}
-        <div className="absolute inset-0 overflow-hidden pointer-events-none">
-          <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[1000px] h-[1000px] rounded-full bg-[#D2A679]/8 blur-[150px]" />
-          <div className="absolute top-1/3 right-1/4 w-[500px] h-[500px] rounded-full bg-[#38bdf8]/5 blur-[100px]" />
-          <div className="absolute bottom-1/4 left-1/3 w-[400px] h-[400px] rounded-full bg-[#D2A679]/5 blur-[80px]" />
-        </div>
-
-        {/* Circuit pattern overlay */}
-        <div className="absolute inset-0 pointer-events-none circuit-pattern opacity-30" />
-
-        {/* Hero content */}
-        <div
-          className="relative z-10 text-center px-6 max-w-5xl mx-auto opacity-0"
-          style={{
-            opacity: mounted ? 1 : 0,
-            transform: mounted ? 'translateY(0)' : 'translateY(20px)',
-            transition: 'all 0.8s cubic-bezier(0.16, 1, 0.3, 1)',
-            transitionDelay: '0.3s',
-          }}
-        >
-          <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full border border-[#1a6cff]/40 bg-[#0a0e1a]/80 backdrop-blur-sm text-[#6ea8fe] text-xs font-semibold uppercase tracking-widest mb-8 hologram-border">
-            <span className="w-1.5 h-1.5 rounded-full bg-[#1a6cff] animate-pulse" />
-            <span className="glow-text">India&apos;s Premier GCC Leadership Network</span>
-          </div>
-
-          <h1 className="text-5xl sm:text-6xl md:text-7xl lg:text-8xl font-bold leading-[1.05] tracking-tight mb-6">
-            <HologramText className="block text-white">Connect.</HologramText>{""}
-            <HologramText className="block text-white" delay={100}>Network.</HologramText>
-            {mounted ? (
-              <GeneratorText className="block bg-gradient-to-r from-[#1a6cff] to-[#38bdf8] bg-clip-text text-transparent">
-                Influence.
-              </GeneratorText>
-            ) : (
-              <span className="block opacity-0" aria-hidden="true">Influence.</span>
-            )}
-          </h1>
-
-          <p className="text-lg md:text-xl text-white/60 max-w-2xl mx-auto leading-relaxed mb-10">
-            Join the GCC Circle — a curated executive ecosystem for CXOs, Site Heads, and senior leaders
-            shaping the future of Global Capability Centres in India.
-          </p>
-
-          <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
-            <Link
-              href="/join"
-              className="group px-8 py-3.5 bg-[#0a0e1a] backdrop-blur-md border border-[#D2A679] hover:bg-[#D2A679] hover:border-[#D2A679] text-white font-semibold rounded-full transition-all duration-300 flex items-center gap-2 glow-box"
-            >
-              <span>Join the Circle</span>
-              <ArrowRight size={16} className="group-hover:translate-x-1 transition-transform" />
-            </Link>
-            <Link
-              href="/events"
-              className="px-8 py-3.5 border border-white/20 hover:border-[#38bdf8]/50 hover:bg-[#38bdf8]/10 text-white/80 hover:text-white font-semibold rounded-full transition-all duration-300"
-            >
-              View Events
-            </Link>
-          </div>
-        </div>
-
-        <div className="absolute bottom-10 left-1/2 -translate-x-1/2 flex flex-col items-center gap-1">
-          <span className="text-white/30 text-xs tracking-widest uppercase font-medium">Scroll</span>
-          <ChevronDown size={16} className="text-white/30 animate-bounce" />
-        </div>
-      </section>
-
-      {/* Stats with animated counters */}
-      <ScrollReveal>
-        <section className="py-16 border-y border-[#D2A679]/20 bg-[#0a0e1a]/50 backdrop-blur-sm">
-          <div className="max-w-7xl mx-auto px-6">
-            <div className="grid grid-cols-2 md:grid-cols-4 gap-8">
-              {stats.map((s, i) => (
-                <ScrollReveal key={s.label} delay={i * 100}>
-                  <div className="text-center group">
-                    <div className="text-4xl md:text-5xl font-bold text-[#D2A679] mb-2 glow-text group-hover:scale-110 transition-transform duration-300">{s.value}</div>
-                    <div className="text-white/50 text-sm font-medium">{s.label}</div>
-                  </div>
-                </ScrollReveal>
-              ))}
+              <div className="flex flex-col sm:flex-row items-center gap-4">
+                <Link
+                  href="/join"
+                  className="group flex items-center gap-2 rounded-full border border-[#D2A679] bg-[#070b14]/80 px-8 py-3.5 font-semibold text-white transition-all duration-300 hover:border-[#D2A679] hover:bg-[#D2A679] hover:shadow-[0_0_24px_rgba(210,166,121,0.3)]"
+                >
+                  <span>Join the Circle</span>
+                  <ArrowRight size={20} className="transition-transform group-hover:translate-x-1" />
+                </Link>
+                <Link
+                  href="/events"
+                  className="px-8 py-3.5 border border-[#38bdf8]/50 hover:border-[#38bdf8] hover:bg-[#38bdf8]/10 text-white/90 hover:text-white font-semibold rounded-full transition-all duration-300"
+                >
+                  View Events
+                </Link>
+              </div>
             </div>
+
+          </div>
+
+          <div className="absolute bottom-6 left-1/2 -translate-x-1/2 flex flex-col items-center gap-1">
+            <span className="text-white/30 text-xs tracking-widest uppercase font-medium">Scroll</span>
+            <ChevronDown size={16} className="text-white/30 animate-bounce" />
           </div>
         </section>
-      </ScrollReveal>
+
+        {/* Stats with animated counters */}
+        <ScrollReveal>
+          <section className="relative z-10 py-16 border-y border-[#D2A679]/20 bg-[#0a0e1a]/50 backdrop-blur-sm">
+            <div className="max-w-7xl mx-auto px-6">
+              <div className="grid grid-cols-2 md:grid-cols-4 gap-8">
+                {stats.map((s, i) => (
+                  <ScrollReveal key={s.label} delay={i * 100}>
+                    <div className="text-center group">
+                      <div className="text-4xl md:text-5xl font-bold text-[#D2A679] mb-2 glow-text group-hover:scale-110 transition-transform duration-300">{s.value}</div>
+                      <div className="text-white/50 text-sm font-medium">{s.label}</div>
+                    </div>
+                  </ScrollReveal>
+                ))}
+              </div>
+            </div>
+          </section>
+        </ScrollReveal>
+      </div>
 
       {/* Vision */}
       <ScrollReveal>
