@@ -15,12 +15,14 @@ import { useEffect, useRef } from 'react';
  *  - DYNAMIC canvas: moving arc dots/trails, pulsing nodes, twinkling
  *    lights. Re-projects every frame against the swaying orientation.
  *
- * Country borders are fetched at runtime from a CDN (world-atlas). A
- * built-in coarse map is drawn first / if the fetch fails.
+ * Country borders are fetched at runtime from a CDN (world-atlas), with a
+ * bundled, simplified Natural Earth layer for state/province boundaries.
+ * A built-in coarse map is drawn first / if the country-boundary fetch fails.
  */
 
 type LL = [number, number]; // [lon, lat]
 type Ring = LL[];
+type Vec3 = [number, number, number];
 type Poly = {
   rings: Ring[];
   bbox: [number, number, number, number];
@@ -208,6 +210,16 @@ async function loadWorld(): Promise<any> {
   }
   throw new Error('no border source reachable');
 }
+/** Load the simplified Natural Earth 10m state/province layer bundled with the app. */
+async function loadAdminBoundaries(): Promise<Vec3[][]> {
+  const response = await fetch('/admin1-borders.json');
+  if (!response.ok)
+    throw new Error(`state/province boundaries returned HTTP ${response.status}`);
+  const rings = (await response.json()) as Ring[];
+  return rings.map((ring) =>
+    densify(ring, 1.5).map(([lon, lat]) => toVec(lon, lat))
+  );
+}
 
 /* ease-in-out for smoother arc head motion */
 const easeInOut = (t: number) => (t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2);
@@ -238,6 +250,7 @@ export default function GlobeHeroBackground({
     const rnd = mulberry32(7);
     let disposed = false;
     let polys: Poly[] = fallbackPolys();
+    let adminBoundaries: Vec3[][] = [];
 
     /* ----- lights ----- */
     let indiaDots: Dot[] = [];
@@ -540,6 +553,28 @@ export default function GlobeHeroBackground({
         g.fillStyle = shade;
         g.fill();
         g.restore();
+
+        // State/province boundaries — subtle enough to keep country borders prominent.
+        if (adminBoundaries.length) {
+          g.strokeStyle = 'rgba(190,220,255,0.24)';
+          g.lineWidth = Math.max(0.45, R / 1100);
+          g.lineJoin = 'round';
+          g.lineCap = 'round';
+          g.beginPath();
+          adminBoundaries.forEach((ring) => {
+            let pen = false;
+            ring.forEach(([x, y, z]) => {
+              proj(x, y, z);
+              if (P.z > 0.04) {
+                pen ? g.lineTo(P.x, P.y) : g.moveTo(P.x, P.y);
+                pen = true;
+              } else {
+                pen = false;
+              }
+            });
+          });
+          g.stroke();
+        }
 
         // borders — soft underlay + crisp depth-faded edge
         const strokeSoft = (india: boolean, style: string, width: number) => {
@@ -848,6 +883,18 @@ export default function GlobeHeroBackground({
       .catch((e) =>
         console.warn(
           'GlobeHeroBackground: using built-in map, real borders not loaded:',
+          e
+        )
+      );
+    loadAdminBoundaries()
+      .then((boundaries) => {
+        if (disposed) return;
+        adminBoundaries = boundaries;
+        layout();
+      })
+      .catch((e) =>
+        console.warn(
+          'GlobeHeroBackground: state/province boundaries not loaded:',
           e
         )
       );
