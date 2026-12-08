@@ -39,6 +39,7 @@ next-env.d.ts
 !/public/
 /public/*
 !/public/admin1-borders.json
+!/public/india-pov-borders.json
 !/public/images/
 /public/images/*
 !/public/images/hero-earth-network.svg

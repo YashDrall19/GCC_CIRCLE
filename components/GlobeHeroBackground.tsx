@@ -28,6 +28,14 @@ type Poly = {
   bbox: [number, number, number, number];
   india: boolean;
 };
+type IndiaPovAsset = {
+  india: Ring[][];
+};
+type AdminBoundaryData = {
+  world: Vec3[][];
+  india: Vec3[][];
+  pakistan: Vec3[][];
+};
 type Dot = { x: number; y: number; z: number; a: number; s: number };
 
 const COPPER = '184,115,51';
@@ -129,6 +137,17 @@ function decodeWorld(topo: any): Poly[] {
   return polys;
 }
 
+function polygonFromRings(rings: Ring[], india: boolean): Poly {
+  let x0 = 999, x1 = -999, y0 = 999, y1 = -999;
+  rings[0].forEach(([x, y]) => {
+    if (x < x0) x0 = x;
+    if (x > x1) x1 = x;
+    if (y < y0) y0 = y;
+    if (y > y1) y1 = y;
+  });
+  return { rings, bbox: [x0, x1, y0, y1], india };
+}
+
 /* ---------------- geography for lights / arcs ---------------- */
 
 const INDIA_CITIES: { ll: LL; n: number }[] = [
@@ -211,14 +230,36 @@ async function loadWorld(): Promise<any> {
   throw new Error('no border source reachable');
 }
 /** Load the simplified Natural Earth 10m state/province layer bundled with the app. */
-async function loadAdminBoundaries(): Promise<Vec3[][]> {
+async function loadAdminBoundaries(): Promise<AdminBoundaryData> {
   const response = await fetch('/admin1-borders.json');
   if (!response.ok)
     throw new Error(`state/province boundaries returned HTTP ${response.status}`);
-  const rings = (await response.json()) as Ring[];
-  return rings.map((ring) =>
-    densify(ring, 1.5).map(([lon, lat]) => toVec(lon, lat))
-  );
+  const data = (await response.json()) as {
+    world: Ring[];
+    india: Ring[];
+    pakistan: Ring[];
+  };
+  const decode = (rings: Ring[]) =>
+    rings.map((ring) =>
+      densify(ring, 1.5).map(([lon, lat]) => toVec(lon, lat))
+    );
+  return {
+    world: decode(data.world),
+    india: decode(data.india),
+    pakistan: decode(data.pakistan),
+  };
+}
+/** Natural Earth 10m India POV outline. */
+async function loadIndiaPov(): Promise<Poly[]> {
+  const response = await fetch('/india-pov-borders.json');
+  if (!response.ok)
+    throw new Error(`India-viewpoint boundaries returned HTTP ${response.status}`);
+  const data = (await response.json()) as IndiaPovAsset;
+  const decode = (polygons: Ring[][]) =>
+    polygons.map((rings) =>
+      polygonFromRings(rings.map((ring) => densify(ring, 1)), true)
+    );
+  return decode(data.india);
 }
 
 /* ease-in-out for smoother arc head motion */
@@ -249,8 +290,14 @@ export default function GlobeHeroBackground({
     ).matches;
     const rnd = mulberry32(7);
     let disposed = false;
-    let polys: Poly[] = fallbackPolys();
-    let adminBoundaries: Vec3[][] = [];
+    let countryPolys: Poly[] = fallbackPolys();
+    let indiaPovPolys: Poly[] | undefined;
+    let polys = countryPolys;
+    let adminBoundaries: AdminBoundaryData = {
+      world: [],
+      india: [],
+      pakistan: [],
+    };
 
     /* ----- lights ----- */
     let indiaDots: Dot[] = [];
@@ -310,6 +357,13 @@ export default function GlobeHeroBackground({
           break;
         }
       }
+    };
+    const updateGeography = () => {
+      polys = indiaPovPolys
+        ? [...countryPolys.filter((p) => !p.india), ...indiaPovPolys]
+        : countryPolys;
+      buildLights();
+      layout();
     };
 
     /* ----- arcs (3D, pre-lifted) ----- */
@@ -510,9 +564,44 @@ export default function GlobeHeroBackground({
           return false;
         };
         const visiblePolys = polys.filter((p) => visibleSomewhere(p.rings[0]));
+        const clipOutIndiaPov = () => {
+          g.beginPath();
+          g.rect(0, 0, w, h);
+          indiaPovPolys?.forEach((polygon) =>
+            polygon.rings.forEach((ring) => {
+              ring.forEach(([lon, lat], i) => {
+                toScreen(lon, lat, true);
+                i ? g.lineTo(P.x, P.y) : g.moveTo(P.x, P.y);
+              });
+              g.closePath();
+            })
+          );
+          g.clip('evenodd');
+        };
+        const drawAdminLines = (lines: Vec3[][]) => {
+          g.beginPath();
+          lines.forEach((line) => {
+            let pen = false;
+            line.forEach(([x, y, z]) => {
+              proj(x, y, z);
+              if (P.z > 0.04) {
+                pen ? g.lineTo(P.x, P.y) : g.moveTo(P.x, P.y);
+                pen = true;
+              } else {
+                pen = false;
+              }
+            });
+          });
+          g.stroke();
+        };
 
         // land fills — India dimmer than other land
         const fillPass = (india: boolean) => {
+          const excludeIndiaPov = !india && Boolean(indiaPovPolys?.length);
+          if (excludeIndiaPov) {
+            g.save();
+            clipOutIndiaPov();
+          }
           g.beginPath();
           visiblePolys.forEach((p) => {
             if (p.india !== india) return;
@@ -528,6 +617,7 @@ export default function GlobeHeroBackground({
             ? 'rgba(60,55,45,0.14)'
             : 'rgba(35,70,135,0.42)';
           g.fill();
+          if (excludeIndiaPov) g.restore();
         };
         fillPass(false);
         fillPass(true);
@@ -555,29 +645,35 @@ export default function GlobeHeroBackground({
         g.restore();
 
         // State/province boundaries — subtle enough to keep country borders prominent.
-        if (adminBoundaries.length) {
+        if (
+          adminBoundaries.world.length ||
+          adminBoundaries.india.length ||
+          adminBoundaries.pakistan.length
+        ) {
           g.strokeStyle = 'rgba(190,220,255,0.24)';
           g.lineWidth = Math.max(0.45, R / 1100);
           g.lineJoin = 'round';
           g.lineCap = 'round';
-          g.beginPath();
-          adminBoundaries.forEach((ring) => {
-            let pen = false;
-            ring.forEach(([x, y, z]) => {
-              proj(x, y, z);
-              if (P.z > 0.04) {
-                pen ? g.lineTo(P.x, P.y) : g.moveTo(P.x, P.y);
-                pen = true;
-              } else {
-                pen = false;
-              }
-            });
-          });
-          g.stroke();
+          drawAdminLines(adminBoundaries.india);
+          if (indiaPovPolys?.length) {
+            g.save();
+            clipOutIndiaPov();
+            drawAdminLines(adminBoundaries.world);
+            drawAdminLines(adminBoundaries.pakistan);
+            g.restore();
+          } else {
+            drawAdminLines(adminBoundaries.world);
+            drawAdminLines(adminBoundaries.pakistan);
+          }
         }
 
         // borders — soft underlay + crisp depth-faded edge
         const strokeSoft = (india: boolean, style: string, width: number) => {
+          const excludeIndiaPov = !india && Boolean(indiaPovPolys?.length);
+          if (excludeIndiaPov) {
+            g.save();
+            clipOutIndiaPov();
+          }
           g.strokeStyle = style;
           g.lineWidth = width;
           g.lineJoin = 'round';
@@ -597,8 +693,14 @@ export default function GlobeHeroBackground({
             });
           });
           g.stroke();
+          if (excludeIndiaPov) g.restore();
         };
         const strokeCrisp = (india: boolean, baseStyle: string, width: number) => {
+          const excludeIndiaPov = !india && Boolean(indiaPovPolys?.length);
+          if (excludeIndiaPov) {
+            g.save();
+            clipOutIndiaPov();
+          }
           g.lineWidth = width;
           g.lineJoin = 'round';
           g.lineCap = 'round';
@@ -625,6 +727,7 @@ export default function GlobeHeroBackground({
               }
             });
           });
+          if (excludeIndiaPov) g.restore();
         };
 
         strokeSoft(false, 'rgba(150,205,255,0.18)', lw * 2.6);
@@ -876,13 +979,24 @@ export default function GlobeHeroBackground({
     loadWorld()
       .then((topo) => {
         if (disposed) return;
-        polys = decodeWorld(topo);
-        buildLights();
-        layout();
+        countryPolys = decodeWorld(topo);
+        updateGeography();
       })
       .catch((e) =>
         console.warn(
           'GlobeHeroBackground: using built-in map, real borders not loaded:',
+          e
+        )
+      );
+    loadIndiaPov()
+      .then((india) => {
+        if (disposed) return;
+        indiaPovPolys = india;
+        updateGeography();
+      })
+      .catch((e) =>
+        console.warn(
+          'GlobeHeroBackground: India-viewpoint borders not loaded:',
           e
         )
       );
