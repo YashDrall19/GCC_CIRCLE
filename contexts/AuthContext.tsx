@@ -47,6 +47,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   };
 
   const logout = () => {
+    const { token } = getSession();
+    if (token) {
+      void fetch('/api/admin/login', {
+        method: 'DELETE', headers: { Authorization: 'Bearer ' + token }, keepalive: true,
+      }).catch(() => console.warn('Could not revoke the session. It will expire automatically.'));
+    }
     clearSession();
     setUser(null);
   };

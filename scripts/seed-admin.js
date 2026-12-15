@@ -13,7 +13,7 @@ async function seedAdmin() {
       email: 'admin@gcccircle.com',
       password: 'admin123',
       name: 'Admin User',
-      secret: 'gcc-circle-admin-2024',
+      secret: process.env.ADMIN_SEED_SECRET,
     }),
   });
 

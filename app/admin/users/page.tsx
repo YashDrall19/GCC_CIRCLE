@@ -2,6 +2,7 @@
 
 import { useState, useEffect, useCallback } from 'react';
 import DataTable from '@/components/admin/DataTable';
+import { getSession } from '@/lib/auth';
 import { Plus, X, UserPlus, CircleAlert as AlertCircle } from 'lucide-react';
 
 interface User {
@@ -56,6 +57,7 @@ export default function AdminUsersPage() {
     try {
       const res = await fetch(`/api/admin/users?id=${id}`, {
         method: 'DELETE',
+        headers: { Authorization: 'Bearer ' + getSession().token },
       });
       const data = await res.json();
       if (data.success) {
@@ -74,7 +76,7 @@ export default function AdminUsersPage() {
     try {
       const res = await fetch('/api/admin/users', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + getSession().token },
         body: JSON.stringify(formData),
       });
 

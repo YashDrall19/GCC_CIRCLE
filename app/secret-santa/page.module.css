@@ -1,0 +1,82 @@
+.scene {
+  min-height:100vh; min-height:100svh; isolation:isolate; position:relative; overflow:hidden;
+  display:grid; place-items:center; padding:48px 5vw 72px;
+  background:radial-gradient(ellipse at 30% 48%,#247267 0%,#0b4747 35%,#042d34 72%,#021e29);
+  color:#143e35;
+}
+.scene::before,.scene::after {
+  content:""; position:absolute; z-index:-1; width:125%; height:19%; bottom:-12%;
+  border-radius:50%; background:#b7d6d4; left:-45%; transform:rotate(4deg);
+}
+.scene::after {left:15%;transform:rotate(-5deg); background:#effaf7}
+.sky {position:absolute; inset:0; z-index:-2;pointer-events:none;overflow:clip}
+.sky i {position:absolute; background:white; border-radius:50%; animation:fall linear infinite; opacity:.7;}
+.sky svg {position:absolute;bottom:0;width:100%;height:46%;z-index:-1}
+@keyframes fall {from {transform:translate(-24px,-10vh)} to {transform:translate(28px,115vh)}}
+.layout {display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);align-items:center;width:min(100%,1100px);gap:3vw}
+.globe {position:relative;width:100%;aspect-ratio:1;animation:arrive .8s ease-out;isolation:isolate}
+.globe canvas,.fallback {position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.globe::before {content:'';position:absolute;inset:88% 15% 1%;background:radial-gradient(ellipse,#00151fd9,transparent 69%);z-index:-1}
+.glass,.globe::after {
+  position:absolute;content:'';inset:3% 9% auto;aspect-ratio:1;border-radius:50%;pointer-events:none;
+  clip-path:inset(0 0 9.3% 0);
+}
+.globe::after {background:radial-gradient(circle at 52% 52%,#a7ffee32,#0f656b52 69%);z-index:-1}
+.glass {
+  border:1.5px solid #d3fffeb0;
+  background:radial-gradient(circle at 51% 50%,transparent 56%,#c6f7ff18 65%,#fff7 76%),
+    radial-gradient(ellipse 24% 11% at 36% 10%,#f4ffff4d,transparent);
+  box-shadow:inset 9px 9px 21px #e6ffff4d,inset -7px -2px 20px #b3ecf657;
+}
+.glass::before,.glass::after {content:'';position:absolute;inset:5% 6%;border-radius:50%;border:solid transparent;border-width:9px 5px;border-top-color:#fff9;transform:rotate(-40deg);clip-path:inset(0 37% 74% 22%)}
+.glass::after {transform:rotate(116deg);border-top-color:#fffa;border-width:4px}
+.globe span {position:absolute;top:16%;left:9%;font-size:clamp(24px,3vw,48px);color:#ffe19e;text-shadow:0 0 18px #ffc145;animation:twinkle 1.7s ease-in-out infinite alternate}
+.globe span:nth-last-child(2){left:85%;top:56%;animation-delay:-1s}
+.globe span:last-child {left:77%;top:9%;font-size:25px}
+.globe[data-busy=true] .glass {animation:shine 1.6s ease-in-out}
+.fallback svg {animation:bob 3s ease-in-out infinite}
+.globe[data-busy=true] .fallback svg {animation:shake .22s infinite alternate}
+.card {
+  width:100%; min-width:0; padding:clamp(28px,4vw,52px) clamp(22px,3.5vw,46px) 34px; text-align:center;
+  border-radius:24px; background:linear-gradient(#fffaf0,#fff6e6) padding-box,
+    repeating-linear-gradient(45deg,#b92b36 0 11px,#fff9ea 11px 22px,#18624e 22px 33px,#fff9ea 33px 44px) border-box;
+  border:7px solid transparent; box-shadow:0 28px 70px #001c2080;
+  animation:arrive .65s ease-out;
+}
+.brand,.trim {display:flex; align-items:center; justify-content:center; gap:12px; font-size:11px; text-transform:uppercase; font-weight:700; letter-spacing:.23em}
+.brand svg,.trim {color:#b17922}
+.card h1 {font:bold clamp(38px,4.65vw,58px)/1.1 Georgia,serif; letter-spacing:-.06em; margin-top:16px}
+.card em {color:#b62335}
+.trim {margin:18px 0 24px;font-size:17px;letter-spacing:0}
+.trim::before,.trim::after {content:'';height:1px;width:30%;background:linear-gradient(90deg,transparent,#ca9b54)}
+.trim::after {transform:rotate(180deg)}
+.card label {display:block;text-align:left;font-weight:600;font-size:14px}
+.select {position:relative;margin-top:8px}
+.select svg {position:absolute;top:16px;right:15px;pointer-events:none}
+.card select,.card button {width:100%;height:52px;border-radius:12px;}
+.card select {background:white;appearance:none;border:1px solid #bbc9bf;padding:0 40px 0 14px;color:#143e35;text-overflow:ellipsis}
+.card button {display:flex;align-items:center;justify-content:center;gap:10px;background:#b72334;color:white;font-weight:600;margin-top:16px;transition:background .2s,transform .2s}
+.card button:hover:enabled {background:#951427; transform:translateY(-2px)}
+.card button:disabled {opacity:.68}
+.card p {font-size:13px;margin-top:18px;color:#52665e}
+.card p[role=alert]{color:#982032}
+.result {animation:arrive .55s ease-out;overflow-wrap:anywhere;}
+.result h2 {font:bold 32px Georgia,serif;color:#b72334;margin:6px 0 16px;outline:none}
+.result a,.result div {display:flex;gap:10px;align-items:baseline;text-align:left;padding:6px 0}
+.result svg {flex:none;align-self:flex-start;margin-top:4px}
+.result a {font-weight:600;text-decoration:underline}
+@keyframes arrive {from{opacity:0;transform:translateY(18px) scale(.96)}}
+@keyframes shake {from{transform:rotate(-7deg)}to{transform:rotate(7deg)}}
+@keyframes bob {50%{transform:translateY(-5px)}}
+@keyframes twinkle {to{opacity:.42;transform:scale(.65)}}
+@keyframes shine {55%{box-shadow:inset 0 0 68px #ffe3a0,0 0 60px #ffc96580}}
+@media(max-width:760px) {
+  .scene {padding:12px 16px 58px}
+  .layout {grid-template-columns:100%;justify-items:center;max-width:440px;gap:4px}
+  .globe {width:min(100%,40svh,330px)}
+  .card {padding:24px 22px}
+  .card h1 {margin-top:10px;font-size:clamp(36px,11vw,52px)}
+  .trim {margin:8px 0 14px}
+  .sky svg {height:62%}
+}
+@media(prefers-reduced-motion:reduce){.scene * {animation:none!important;transition:none!important}}

@@ -11,8 +11,8 @@ import { AuthProvider } from '@/contexts/AuthContext';
 export default function SiteShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const isAdminRoute = pathname?.startsWith('/admin');
-  const isDiwaliPrizeRoute = pathname === '/diwali-prize';
-  const [loading, setLoading] = useState(() => !isDiwaliPrizeRoute);
+  const isSanta = pathname === '/secret-santa';
+  const [loading, setLoading] = useState(() => !isSanta);
 
   useEffect(() => {
     if (!isAdminRoute) document.body.style.overflow = loading ? 'hidden' : 'auto';
@@ -20,23 +20,24 @@ export default function SiteShell({ children }: { children: React.ReactNode }) {
   }, [loading, isAdminRoute]);
 
   useEffect(() => {
-    if (isAdminRoute || isDiwaliPrizeRoute) return;
+    if (isAdminRoute || isSanta) return;
     const timer = window.setTimeout(() => setLoading(false), 5000);
     return () => window.clearTimeout(timer);
-  }, [isAdminRoute, isDiwaliPrizeRoute]);
+  }, [isAdminRoute, isSanta]);
 
   if (isAdminRoute) return <AuthProvider>{children}</AuthProvider>;
+  if (isSanta) return <>{children}</>;
 
   return (
     <AuthProvider>
       <ParticlesBackground />
-      {!isDiwaliPrizeRoute && <Navbar />}
+      <Navbar />
       <main className="min-h-screen">{children}</main>
-      {!isDiwaliPrizeRoute && <Footer />}
+      <Footer />
       <div className="fixed inset-0 pointer-events-none z-[60] overflow-hidden opacity-[0.03]">
         <div className="absolute inset-x-0 h-px bg-gradient-to-r from-transparent via-[#D2A679] to-transparent animate-scan-line" />
       </div>
-      {loading && !isDiwaliPrizeRoute && <IntroLoader onFinish={() => setLoading(false)} />}
+      {loading && <IntroLoader onFinish={() => setLoading(false)} />}
     </AuthProvider>
   );
 }

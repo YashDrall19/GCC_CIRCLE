@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import db from '@/lib/db';
 import { hashPassword } from '@/lib/auth';
+import { hasAdminSession } from '@/lib/admin-session';
 
 export async function GET() {
   try {
@@ -19,6 +20,9 @@ export async function GET() {
 
 export async function POST(req: Request) {
   try {
+    if (!(await hasAdminSession(req))) {
+      return NextResponse.json({success:false, error:'Please sign in again.'}, {status:401});
+    }
     const body = await req.json();
     const { email, password, name, role = 'admin' } = body;
 
@@ -62,6 +66,9 @@ export async function POST(req: Request) {
 
 export async function DELETE(req: Request) {
   try {
+    if (!(await hasAdminSession(req))) {
+      return NextResponse.json({success:false, error:'Please sign in again.'}, {status:401});
+    }
     const { searchParams } = new URL(req.url);
     const id = searchParams.get('id');
 

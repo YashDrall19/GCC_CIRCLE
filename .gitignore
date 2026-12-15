@@ -16,6 +16,7 @@
 /build
 
 # misc
+/secret-santa-private/
 .DS_Store
 *.pem
 

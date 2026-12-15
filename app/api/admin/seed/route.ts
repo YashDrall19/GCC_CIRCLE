@@ -8,7 +8,7 @@ export async function POST(req: Request) {
     const { email, password, name, secret } = body;
 
     // Simple secret check to prevent unauthorized access
-    if (secret !== process.env.ADMIN_SEED_SECRET && secret !== 'gcc-circle-admin-2024') {
+    if (!process.env.ADMIN_SEED_SECRET || secret !== process.env.ADMIN_SEED_SECRET) {
       return NextResponse.json(
         { success: false, error: 'Unauthorized' },
         { status: 401 }

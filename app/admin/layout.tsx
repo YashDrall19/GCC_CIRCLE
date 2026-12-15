@@ -19,8 +19,8 @@ import {
   FileText,
   Newspaper,
   FileDown,
-  Play,
   Gift,
+  Play,
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
@@ -46,8 +46,8 @@ const navItems = [
     icon: FileDown,
   },
   {
-    label: 'Diwali Prizes',
-    href: '/admin/diwali-prizes',
+    label: 'Secret Santa',
+    href: '/admin/secret-santa',
     icon: Gift,
   },
   {
@@ -228,8 +228,9 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
         </div>
 
         {/* Navigation */}
-        <nav className="p-3 space-y-1">
+        <nav className="p-3 space-y-1 max-h-[calc(100dvh-12rem)] overflow-y-auto">
           {navItems.map((item) => {
+            if (item.href === '/admin/secret-santa' && !['admin','superadmin'].includes(user.role)) return null;
             const hasChildren = !!item.children;
 
             if (!hasChildren) {
@@ -238,6 +239,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
               return (
                 <button
                   key={item.href}
+                  aria-label={item.label}
                   onClick={() => {
                     setExpandedMenu(null);
                     router.push(item.href!);

@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import db from '@/lib/db';
 import { hashPassword, generateToken } from '@/lib/auth';
+import { saveSession, revokeSession } from '@/lib/admin-session';
 
 export async function POST(req: Request) {
   try {
@@ -40,6 +41,7 @@ export async function POST(req: Request) {
 
     // Generate token
     const token = generateToken();
+    await saveSession(user.id, token);
 
     // Return user data (without password)
     const { password_hash, ...userWithoutPassword } = user;
@@ -56,4 +58,9 @@ export async function POST(req: Request) {
       { status: 500 }
     );
   }
+}
+
+export async function DELETE(request: Request) {
+  await revokeSession(request);
+  return new NextResponse(null, {status:204});
 }
