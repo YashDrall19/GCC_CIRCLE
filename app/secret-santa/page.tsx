@@ -1,4 +1,5 @@
-import Exchange from './exchange';
+import { notFound } from 'next/navigation';
+// import Exchange from './exchange';
 
 export const metadata = {
   title: 'Secret Santa | Talentiser',
@@ -7,5 +8,6 @@ export const metadata = {
 };
 
 export default function SantaPage() {
-  return <Exchange />;
+  // return <Exchange />;
+  notFound();
 }

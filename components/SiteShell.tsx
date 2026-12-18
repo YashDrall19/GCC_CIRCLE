@@ -11,8 +11,7 @@ import { AuthProvider } from '@/contexts/AuthContext';
 export default function SiteShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const isAdminRoute = pathname?.startsWith('/admin');
-  const isSanta = pathname === '/secret-santa';
-  const [loading, setLoading] = useState(() => !isSanta);
+  const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     if (!isAdminRoute) document.body.style.overflow = loading ? 'hidden' : 'auto';
@@ -20,13 +19,12 @@ export default function SiteShell({ children }: { children: React.ReactNode }) {
   }, [loading, isAdminRoute]);
 
   useEffect(() => {
-    if (isAdminRoute || isSanta) return;
+    if (isAdminRoute) return;
     const timer = window.setTimeout(() => setLoading(false), 5000);
     return () => window.clearTimeout(timer);
-  }, [isAdminRoute, isSanta]);
+  }, [isAdminRoute]);
 
   if (isAdminRoute) return <AuthProvider>{children}</AuthProvider>;
-  if (isSanta) return <>{children}</>;
 
   return (
     <AuthProvider>
